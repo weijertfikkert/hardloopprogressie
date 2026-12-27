@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hardloopwidget</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;700&family=Barlow:wght@400;500&display=swap">
+<style>
+:root{--bg:#F2F2F6;--card:#FFFFFF;--ink:#242428;--muted:#6D6D78;--line:#E1E1E8;--accent:#4F46E5;--goal:#D97706;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F0F12;--card:#1A1A1F;--ink:#F2F2F5;--muted:#9A9AA6;--line:#2C2C34;--accent:#6D72F2;--goal:#F5B041;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F0F12;--card:#1A1A1F;--ink:#F2F2F5;--muted:#9A9AA6;--line:#2C2C34;--accent:#6D72F2;--goal:#F5B041;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Barlow,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1,h2,.big{font-family:"Barlow Semi Condensed",system-ui,sans-serif;margin:0}
+h2{font-size:20px;font-weight:700;margin-bottom:8px}
+.hero{padding:8px 0 20px;border-bottom:2px solid var(--ink)}
+.hero p{margin:0;color:var(--muted)}
+.big{font-size:clamp(56px,18vw,88px);font-weight:700;line-height:1;margin:4px 0}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;background:var(--accent);width:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.stats b{display:block;font:700 26px "Barlow Semi Condensed",sans-serif}
+.stats span{color:var(--muted);font-size:14px}
+section{margin:28px 0}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--muted);font:12px Barlow,sans-serif}
+.empty{color:var(--muted);padding:24px 8px;text-align:center}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;font-size:14px;color:var(--muted);gap:4px}
+input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px;min-width:0}
+button{font:500 16px Barlow,sans-serif;border:0;border-radius:6px;padding:11px 16px;background:var(--accent);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+form button{grid-column:1/-1}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+li small{color:var(--muted)}
+li button{padding:6px 10px;font-size:14px}
+details{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--card)}
+summary{cursor:pointer;font-weight:500}
+details p{color:var(--muted);font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#msg{color:var(--accent);min-height:1.5em;margin:6px 0 0}
+.wk{border-top:2px solid var(--ink);padding:10px 0 4px;margin-top:8px}
+.wk h3{margin:0 0 4px;font:700 17px "Barlow Semi Condensed",sans-serif}
+.wk h3 small{font:400 14px Barlow,sans-serif;color:var(--muted);margin-left:6px}
+.ses{display:flex;gap:12px;padding:6px 0}
+.ses b{min-width:34px}
+.ses.done span:last-child{color:var(--accent)}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+td{padding:6px 4px;border-bottom:1px solid var(--line);font-size:15px}
+td:first-child{font-weight:500}
+select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px;min-width:0;width:100%}
+select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+nav#tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px}
+nav#tabs button{background:transparent;color:var(--ink);border:1px solid var(--line);white-space:nowrap}
+nav#tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.off{display:none!important}
+#dv{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:20;padding:env(safe-area-inset-top,0px) 16px calc(28px + env(safe-area-inset-bottom,0px))}
+#dv>div{max-width:720px;margin:0 auto;padding-top:16px}
+.ses[data-open]:hover{background:var(--card)}
+#feed article{border-top:2px solid var(--ink);padding:12px 0}
+#feed .fh{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:15px}
+#feed .fm{font:700 22px/1.3 "Barlow Semi Condensed",sans-serif;margin:2px 0}
+#feed .fa{display:flex;gap:8px;margin-top:8px}
+#feed .fa button{padding:6px 12px;font-size:15px}
+#feed .fa button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+#feed .cm{margin-top:8px;padding-left:10px;border-left:3px solid var(--line)}
+#feed .cm p{margin:4px 0}
+#feed .cm form{display:flex;gap:6px;margin-top:6px}
+#feed .cm input{flex:1}
+body{font-family:-apple-system,"Helvetica Neue",Roboto,Arial,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+main{padding:12px 14px 24px}
+h1,h2,.big,.stats b{font-family:inherit}
+h2{font-size:19px;font-weight:800;letter-spacing:-.2px}
+.big{font-weight:800;color:var(--accent)}
+.stats b{font-weight:800}
+button{color:#fff;border-radius:8px;font-family:inherit;font-weight:600}
+button.ghost{color:var(--ink)}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+section{margin:18px 0}
+#bell{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;color:var(--ink);padding:6px 10px;font-size:20px;line-height:1}#bn{background:#DC2626;color:#fff;border-radius:999px;font:700 11px Barlow,sans-serif;padding:2px 6px;margin-left:2px;vertical-align:top}#bn:empty{display:none}#np{position:fixed;top:54px;left:8px;right:8px;max-width:520px;margin:0 auto;z-index:7;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:60vh;overflow:auto}#np p{margin:6px 0}#np[hidden],#bell[hidden]{display:none}
+#top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px;font-weight:800;font-size:17px;text-align:center}
+nav#tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;gap:0;overflow:visible;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav#tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;border:0;border-radius:0;color:var(--muted);font-size:11px;font-weight:600;padding:4px 2px;white-space:normal}
+nav#tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav#tabs button[aria-selected="true"]{color:var(--accent);background:transparent;border:0}
+#feed article{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+#feed .fh{display:flex;justify-content:flex-start;gap:10px;align-items:center;color:var(--muted);font-size:13px}
+#feed .fh b{display:block;color:var(--ink);font-size:15px}
+#feed .av{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+#feed .ft2{font-size:20px;font-weight:800;margin:10px 0 8px;letter-spacing:-.2px}
+#feed .fs{display:flex;gap:18px;margin-bottom:10px;flex-wrap:wrap}
+#feed .fs small{display:block;color:var(--muted);font-size:12px}
+#feed .fs b{font-size:18px;font-weight:700}
+#feed .fa{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#feed .fa button{border-radius:999px}
+#feed .fa button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#feed .fa:not([style])>button:last-child{margin-left:auto}
+.lg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:4px 0 6px;flex-wrap:wrap}
+.lg i{display:block;width:120px;height:8px;border-radius:4px}
+.lg small{flex-basis:100%;font-size:11px}
+.lnk{display:inline-block;padding:10px 14px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;margin:6px 8px 0 0;background:var(--card)}
+.coach{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.coach p{margin:4px 0}
+.coach p.cg,.coach p.cw{font-weight:700;margin-top:8px}
+.coach p.cg{color:#16A34A}
+.coach p.cw{color:#D97706}
+.coach ul{list-style:disc;margin:2px 0 6px;padding-left:20px}
+.coach li{display:list-item;border:0;padding:2px 0}
+.cl{color:var(--muted);font-size:14px;margin:0 0 8px}
+#stZone svg,#stLoad svg{width:100%;height:auto;display:block}
+.rk{display:flex;align-items:center;gap:8px;margin:5px 0}
+.rk span{flex:0 0 38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rb{flex:1;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.rb i{display:block;height:100%;background:var(--accent)}
+.sg{grid-column:1/-1;padding:0;overflow:hidden}.sg>summary{padding:14px;font:700 17px/1.2 Barlow,sans-serif;display:flex;flex-direction:column;gap:2px;list-style:none}.sg>summary::-webkit-details-marker{display:none}.sg>summary::after{content:'\25BE';position:absolute;right:16px;opacity:.5}.sg{position:relative}.sg[open]>summary::after{content:'\25B4'}.sg>summary small{font:400 14px/1.3 Barlow,sans-serif;color:var(--muted)}.sg>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:0 14px 14px}.sub{grid-column:1/-1;background:transparent;padding:0;border:0;border-top:1px solid var(--line);border-radius:0}.sub>summary{padding:12px 0;font-weight:500;color:var(--ink)}.sub>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding-bottom:10px}.sub .fh{grid-column:1/-1}
+#list li>div{min-width:0}#list .rec{font-size:13px;margin:0 0 2px}#list small{overflow-wrap:anywhere}
+.rec{font-weight:700;color:var(--accent);margin:2px 0 6px;font-size:15px}
+.who{font-size:13px;color:var(--muted);margin:4px 0 6px}.who span{display:inline-block}
+.cal2{display:grid;grid-template-columns:24px repeat(12,minmax(0,1fr));gap:3px;align-items:center}.cal2 .ch{font-size:9px;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden}.cal2 .rl{font-size:11px;color:var(--muted)}.cal2 .cd{aspect-ratio:1;padding:0;border-radius:4px;border:0;background:var(--line);color:var(--muted);font:500 10px Barlow,sans-serif;min-width:0}.cal2 .cd.on{color:#fff;font-weight:700}.cal2 .cd.td{outline:2px solid var(--ink);outline-offset:1px}
+.cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px}
+.cal i{display:block;aspect-ratio:1;border-radius:3px;background:var(--line)}
+.bg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bg span{padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--muted)}
+.bg span.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+.leg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.chips label{position:relative;flex-direction:row;align-items:center;justify-content:center;min-width:46px;padding:9px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer;font-size:15px}.chips input{position:absolute;opacity:0;width:0;height:0;margin:0}.chips label:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}.chips label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}.fh{grid-column:1/-1;font-size:14px;color:var(--muted);margin:4px 0 0}.fh b{color:var(--ink)}#schSum{grid-column:1/-1;font-size:14px;color:var(--accent);margin:0}
+input:not([type=checkbox]):not([type=file]),select{width:100%;max-width:100%}
+label{min-width:0}
+</style>
+<style id="fbcss">
+#auth{position:fixed;inset:0;z-index:9999;background:var(--bg);overflow:auto;display:flex;justify-content:center;padding:24px 16px}
+#auth[hidden]{display:none}
+#auth .ab{width:100%;max-width:420px;margin:auto 0}
+#auth h1{margin:0 0 4px}
+#auth .at{display:flex;gap:8px;margin:14px 0}
+#auth .at button{flex:1}
+#auth .at button[aria-selected="false"]{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#auth form{display:grid;gap:10px;grid-template-columns:1fr!important}
+#auth form>*{grid-column:1/-1!important}
+#aErr{color:#b91c1c;min-height:1.2em;margin:8px 0 0}
+#aErr.ok{color:var(--accent)}
+#acct button.danger{background:#b91c1c;color:#fff}
+</style>
+</head>
+<body>
+<header id="top"><span id="topT">Home</span><button id="bell" type="button" aria-label="Meldingen" aria-expanded="false" hidden>🔔<span id="bn"></span></button></header>
+<div id="np" hidden role="region" aria-label="Meldingen"></div>
+<main>
+<nav id="tabs"><button data-t="feed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span class="lbl">Home</span></button><button data-t="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg><span class="lbl">Voortgang</span></button><button data-t="st"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span class="lbl">Stats</span></button><button data-t="runs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span class="lbl">Runs</span></button><button data-t="grp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.6.2 4.5 2 4.5 4.8"/></svg><span class="lbl">Groep</span></button><button data-t="set"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="lbl">Ik</span></button></nav>
+<div class="hero">
+  <p id="goalLine"></p>
+  <div class="big" id="pred">–</div>
+  <p id="predSub"></p>
+  <div class="bar"><i id="prog"></i></div>
+  <p id="gap"></p>
+  <p id="hrLine" style="margin-top:6px"></p>
+  <p id="trendLine" style="margin-top:6px;color:var(--muted)"></p>
+  <details style="margin-top:10px"><summary>Hoe wordt dit berekend?</summary><p>De schatting kijkt naar al je runs van de laatste drie maanden (minimaal 4 km), niet alleen naar de snelste. Een rustige duurloop weegt mee, maar telt niet als je topprestatie. Elke run wordt omgerekend naar je doelafstand met de formule van Riegel: tijd × (doelafstand ÷ afstand van de run), tot de macht 1,07. Was je hartslag laag, dan telt de run tot 8% sneller. Recente runs wegen zwaarder: na drie weken telt een run nog half. Van de uitkomsten telt het snelste deel mee, want je loopt niet elke dag een topprestatie. Daarnaast kijkt de pagina naar de trend in je tempo- en intervaltrainingen: ga je daarin vooruit of achteruit, dan schuift de schatting die kant op. Heb je langer dan een week niet gelopen, dan komt er conditieverlies bij van ongeveer 0,45% per dag, tot maximaal 25%. Tot slot gaat er 2% af omdat je in een wedstrijd vaak sneller loopt. Dit zijn aannames en geen exacte wetenschap.</p></details>
+</div>
+
+<div class="stats">
+  <div><b id="sWeek">–</b><span>km deze week</span></div>
+  <div><b id="sPace">–</b><span>gem. tempo, 4 weken</span></div>
+  <div><b id="sHr">–</b><span>gem. hartslag, 4 weken</span></div>
+</div>
+
+<section><h2 style="display:none">Activiteit</h2><p id="fmsg" role="status" style="color:var(--accent);margin:0 0 8px"></p><div id="feed"><p class="empty">Laden…</p></div></section>
+<section><h2>Conditie</h2><div id="fitBox"></div></section>
+<section><h2>Mijn doelen</h2><div id="goals"></div></section>
+<section><h2>Trainingsschema</h2>
+<div id="adjNote"></div>
+<div id="plan"></div>
+<div class="row"><button class="ghost" id="pPrev">Eerdere weken</button><button class="ghost" id="pNext">Volgende weken</button></div>
+<p style="color:var(--muted);font-size:14px">Begin elke kwaliteitstraining met 10 min warming-up in zone 1–2 en sluit af met 10 min uitlopen. Elke vierde week is een herstelweek. Je schema pas je aan bij Instellingen. Tik op een gedane training voor alle gegevens.</p>
+<details><summary>Waarom dit schema?</summary><p>Een wedstrijd van ongeveer een uur loop je rond je drempeltempo, dus tempolopen zijn het belangrijkste middel. Het schema bouwt daarom in drie fasen op. In de basis wissel je snelle intervallen (tot zone 5) af met tempoloop en drempelintervallen. In de opbouw komt het zwaartepunt op tempolopen en blokken in zone 3 tot 4, met af en toe intervallen voor je maximale zuurstofopname. In de specifieke fase loop je steeds langere stukken op doeltempo, tot ongeveer 40 minuten. Vlak voor de doelweek bouw je af. De tempoduur en de lange duurloop groeien elke week een klein beetje, en elke vierde week is een herstelweek zodat je lichaam de training kan verwerken. Vanaf de derde loopdag komen er korte intervallen bij op die dag. Het schema is vast en past zich niet aan je resultaten aan. Voel je pijn of ben je erg moe, sla dan een training over of loop rustiger.</p></details>
+<details><summary>Hartslagzones</summary><table id="zones"></table></details>
+</section>
+<section><h2>Afstand per week</h2><div class="chart" id="cWeek"></div></section>
+<section><h2>Tempo per run</h2><div class="chart" id="cPace"></div></section>
+<section><h2>Hartslag per run</h2><div class="chart" id="cHr"></div></section>
+
+<section>
+  <h2>Run toevoegen</h2>
+  <label style="display:block">Activiteitsbestanden (GPX, TCX, FIT, FIT.GZ of een ZIP van Garmin of Strava). Je kunt er meerdere kiezen.<input type="file" id="gpx" multiple></label>
+  <p id="gpxMsg" role="status" style="margin:6px 0 18px;color:var(--muted)">Dit vult alles automatisch in: afstand, tijd, hartslag, tempo en hartslag per km, route en grafieken.</p>
+  <div id="shotBox" hidden><label style="display:block">Screenshots van je run of runs (Garmin, Strava of andere app). Je kunt er meerdere toevoegen.<input type="file" id="shot" accept="image/*" multiple></label><div class="row"><button type="button" id="shotGo" hidden>Lees screenshots uit</button><button type="button" class="ghost" id="shotClr" hidden>Wissen</button></div><p id="shotMsg" role="status" style="margin:8px 0;color:var(--muted)"></p><div id="shotList" style="margin-bottom:14px"></div></div>
+  <p style="color:var(--muted);margin:6px 0 10px">Of vul een run zelf in:</p>
+  <form id="f">
+    <label style="grid-column:1/-1">Welke training heb je gedaan?<select id="fs"></select></label>
+    <p id="planInfo" style="grid-column:1/-1;margin:0;color:var(--muted)"></p>
+    <label>Datum<input type="date" id="fd" required></label>
+    <label>Afstand (km)<input id="fk" inputmode="decimal" placeholder="10,5" required></label>
+    <label>Tijd (u:mm:ss of mm:ss)<input id="ft" placeholder="52:30"></label>
+    <label>Gem. tempo (min/km)<input id="fp" placeholder="5:00"></label>
+    <label style="grid-column:1/-1">Gem. hartslag<input id="fh" inputmode="numeric" placeholder="150"></label>
+    <label style="grid-column:1/-1">Tempo per km (mm:ss, met komma’s ertussen)<input id="fsp" placeholder="5:10, 5:02, 4:58"></label>
+    <label style="grid-column:1/-1">Hartslag per km (met komma’s ertussen)<input id="fhs" placeholder="148, 155, 158"></label>
+    <button type="submit">Run opslaan</button>
+  </form>
+  <p id="msg" role="status"></p>
+</section>
+
+<section>
+  <h2>Garmin koppelen</h2>
+  <details>
+    <summary>Importeer uit Garmin Connect</summary>
+    <p>Een directe koppeling met Garmin kan niet vanuit deze pagina; Garmin geeft zijn API alleen aan goedgekeurde ontwikkelaars. Deze route werkt wel: ga op connect.garmin.com naar Activiteiten, filter op Hardlopen, scroll tot alles geladen is en kies Gegevens exporteren (CSV). Kies hier dat bestand.</p>
+    <input type="file" id="csv" accept=".csv,text/csv">
+  </details>
+</section>
+
+<section><h2>Zonetijd</h2><div id="stZone"></div></section>
+<section><h2>Belasting en vorm</h2><div id="stLoad"></div></section>
+<section><h2>Records</h2><div id="stPr"></div></section>
+<section><h2>Patronen</h2><div id="stPat"></div></section>
+<section><h2>Kalender en badges</h2><div id="stCal"></div></section>
+<section><h2>Schoenen</h2><div id="stShoes"></div>
+<form id="shf" style="margin-top:12px"><label style="grid-column:1/-1">Naam<input id="shN" maxlength="40" placeholder="Bijvoorbeeld Nike Pegasus"></label><label>Al gelopen km<input id="shK" inputmode="decimal" placeholder="0"></label><label>Vervangen na (km)<input id="shM" inputmode="decimal" placeholder="700"></label><button type="submit">Schoen toevoegen</button></form>
+<p id="shMsg" role="status" style="color:var(--accent);margin:6px 0"></p></section>
+<section><h2>Instellingen</h2>
+<p id="welcome" hidden style="font-size:18px">Welkom! Vul hieronder je doel in en kies je loopdagen. De rest mag je later aanpassen. Daarna wordt je persoonlijke schema gemaakt.</p>
+<form id="sf">
+<details class="sg" id="g1" open><summary>Mijn doel<small id="u1"></small></summary><div>
+<label>Doelafstand (km)<input id="sK" inputmode="decimal"></label>
+<label>Doeltijd (u:mm:ss)<input id="sT" placeholder="1:00:00"></label>
+<label style="grid-column:1/-1">Doeldatum<input type="date" id="sD"></label>
+<label style="grid-column:1/-1">Naam van je hoofddoel (optioneel)<input id="sN" maxlength="60" placeholder="Bijvoorbeeld 12,88 km in een uur"></label>
+<label style="grid-column:1/-1">Hoofddoel zichtbaar voor anderen<select id="sV"><option value="1">Openbaar</option><option value="0">Privé</option></select></label>
+<details class="sub" id="gx"><summary>Extra doelen<small id="u5" style="display:block;font-weight:400;color:var(--muted)"></small></summary><div>
+<ul id="glist" style="grid-column:1/-1"></ul>
+<div id="gf" style="display:contents">
+<label style="grid-column:1/-1">Naam<input id="gN" maxlength="60" placeholder="Bijvoorbeeld 5 km onder de 24 minuten"></label>
+<label>Afstand (km)<input id="gK" inputmode="decimal" placeholder="5"></label>
+<label>Tijd (u:mm:ss)<input id="gT" placeholder="24:00"></label>
+<label>Datum<input type="date" id="gD"></label>
+<label>Zichtbaar voor anderen<select id="gV"><option value="0">Privé</option><option value="1">Openbaar</option></select></label>
+<button type="button" id="gAdd" style="grid-column:1/-1">Doel toevoegen</button>
+</div>
+<p id="gMsg" role="status" style="color:var(--accent);margin:0;grid-column:1/-1"></p>
+</div></details>
+</div></details>
+<details class="sg" id="g2" open><summary>Mijn loopschema<small id="u2"></small></summary><div>
+<p class="fh"><b>Op welke dagen wil je hardlopen?</b> Kies 1 tot 6 dagen.</p>
+<div class="chips" id="sWD" role="group" aria-label="Loopdagen"></div>
+<p id="schSum" role="status"></p>
+<p class="fh"><b>Welke soorten training?</b> Rustige duurlopen zitten er altijd in.</p>
+<div class="chips" id="sTY" role="group" aria-label="Soorten training"></div>
+<label style="grid-column:1/-1">Zwaarte van het schema<select id="sP"><option value="">Kies…</option><option value="1">Pittig</option><option value="0">Rustiger</option></select></label>
+<details class="sub"><summary>Wat loop je nu al? (optioneel)</summary><div>
+<p class="fh">Zo start je schema op jouw niveau.</p>
+<label>Langste run (km)<input id="sLR" inputmode="decimal" placeholder="bijv. 8"></label>
+<label>Een gewone run (km)<input id="sTR" inputmode="decimal" placeholder="bijv. 5"></label>
+<label style="grid-column:1/-1">Kilometers per week<input id="sWK" inputmode="decimal" placeholder="bijv. 15"></label>
+</div></details>
+<details class="sub"><summary>Later andere dagen? (optioneel)</summary><div>
+<p class="fh">Bijvoorbeeld van 2× naar 3× per week vanaf een datum.</p>
+<div class="chips" id="sWD2" role="group" aria-label="Loopdagen vanaf later"></div>
+<label style="grid-column:1/-1">Vanaf datum<input type="date" id="sXF"></label>
+</div></details>
+</div></details>
+<details class="sg" id="g5"><summary>Over mij<small id="u6"></small></summary><div>
+<p class="fh" style="grid-column:1/-1">Optioneel. De coach past zijn advies hierop aan en rekent per run je verbrande calorieën uit. Deze gegevens blijven in je eigen omgeving en worden niet met anderen gedeeld.</p>
+<label>Geslacht<select id="sSX"><option value="">Zeg ik liever niet</option><option value="m">Man</option><option value="v">Vrouw</option><option value="x">Anders</option></select></label>
+<label>Geboortedatum<input type="date" id="sBD"></label>
+<label>Lengte (cm)<input id="sLN" inputmode="numeric" placeholder="bijv. 180"></label>
+<label>Gewicht (kg)<input id="sGW" inputmode="decimal" placeholder="bijv. 75"></label>
+<p id="bodyHint" class="fh" style="grid-column:1/-1"></p>
+</div></details>
+<details class="sg" id="g3"><summary>Hartslagzones<small id="u3"></small></summary><div>
+<label style="grid-column:1/-1">Zes grenzen, laag naar hoog<input id="sZ" placeholder="124, 142, 160, 172, 189, 205"></label>
+</div></details>
+<details class="sg" id="g4"><summary>Delen en meldingen<small id="u4"></small></summary><div>
+<label style="grid-column:1/-1">Mijn runs delen op Home<select id="sS"><option value="1">Ja</option><option value="0">Nee</option></select></label>
+<label style="grid-column:1/-1">Route tonen op Home (zonder de eerste en laatste 300 m)<select id="sR"><option value="1">Ja</option><option value="0">Nee</option></select></label>
+<label style="grid-column:1/-1">Meldingen (belletje bovenin)<select id="sM"><option value="1">Aan</option><option value="0">Uit</option></select></label>
+</div></details>
+<button type="submit" style="grid-column:1/-1">Instellingen opslaan</button>
+</form>
+<p id="sMsg" role="status" style="color:var(--accent);margin:6px 0"></p>
+<div id="acct" style="margin:14px 0 0">
+<p id="acInfo" style="color:var(--muted);margin:0 0 8px"></p>
+<button class="ghost" id="acOut" type="button">Uitloggen</button>
+<details style="margin-top:10px"><summary>Account en gegevens verwijderen</summary>
+<p style="color:var(--muted);font-size:14px">Hiermee verwijder je je account, je runs, routes, instellingen, reacties en alles wat je op Home hebt gedeeld. Dit kan niet ongedaan worden gemaakt. Maak eerst een back-up als je je runs wilt bewaren.</p>
+<label>Wachtwoord ter bevestiging<input id="acPw" type="password" autocomplete="current-password"></label>
+<button class="danger" id="acDel" type="button" style="margin-top:8px">Alles definitief verwijderen</button>
+<p id="acMsg" role="status" style="color:var(--accent);margin:6px 0"></p>
+</details></div>
+
+</section>
+
+<section id="grp"><h2>Groep</h2><div style="overflow-x:auto" id="board"><p style="color:var(--muted)">Zodra anderen een run opslaan, verschijnen ze hier.</p></div><p style="color:var(--muted);font-size:14px">Anderen zien hier je totalen en je openbare doelen. Je runs zien ze op Home, tenzij je delen bij Instellingen uitzet.</p></section>
+
+<section><h2>Klachten</h2>
+<ul id="plist"></ul>
+<form id="pf" style="margin-top:12px">
+<label>Waar?<select id="pL"><option>Enkel</option><option>Knie</option><option>Scheen</option><option>Kuit</option><option>Achillespees</option><option>Voet of hiel</option><option>Bovenbeen</option><option>Heup of lies</option><option>Rug</option><option>Anders</option></select></label>
+<label>Hoe erg?<select id="pS"><option value="2">Licht (1 tot 3)</option><option value="5">Matig (4 tot 6)</option><option value="8">Ernstig (7 tot 10)</option></select></label>
+<label style="grid-column:1/-1">Opmerking<input id="pN" maxlength="120" placeholder="Bijvoorbeeld: links, pijn na 4 km"></label>
+<button type="submit">Klacht melden</button>
+</form>
+<p id="pMsg" role="status" style="color:var(--accent);margin:6px 0"></p>
+<p style="color:var(--muted);font-size:14px">Je klachten zijn alleen voor jou zichtbaar. Dit is algemene informatie en geen medisch advies. Bij scherpe pijn, zwelling of klachten die niet wegtrekken: ga naar je huisarts of een fysiotherapeut.</p>
+</section>
+<section>
+  <h2>Laatste runs</h2>
+  <div id="lf" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px"></div>
+  <p id="lfC" role="status" style="color:var(--muted);font-size:14px;margin:6px 0"></p>
+  <ul id="list"></ul>
+  <button class="ghost" id="lfMore" type="button" hidden>Toon meer</button>
+  <details id="bkBox" style="margin-top:12px"><summary>Back-up maken of terugzetten</summary>
+    <p style="color:var(--muted);font-size:14px">Een back-up is een stuk tekst met je runs en instellingen. Bewaar het bijvoorbeeld in een notitie of mail het naar jezelf. Routes en kaarten zitten er niet in.</p>
+    <button class="ghost" id="bkCopy" type="button">Back-up kopiëren</button>
+    <textarea id="bkOut" readonly rows="3" style="width:100%;margin-top:8px" placeholder="Hier verschijnt je back-up" aria-label="Back-up tekst"></textarea>
+    <p style="margin:12px 0 4px"><b>Terugzetten</b></p>
+    <textarea id="bkIn" rows="3" style="width:100%" placeholder="Plak hier je back-up" aria-label="Back-up plakken"></textarea>
+    <label style="flex-direction:row;align-items:center;gap:8px;margin:6px 0"><input type="checkbox" id="bkSet"> Ook mijn instellingen overnemen</label>
+    <button class="ghost" id="bkLoad" type="button">Back-up laden</button>
+    <p id="bkMsg" role="status" style="color:var(--accent);margin:6px 0 0"></p>
+  </details>
+  <p style="color:var(--muted);font-size:14px">Je runs worden in je eigen omgeving bewaard. Een back-up is een extra zekerheid.</p>
+</section>
+</main>
+<div id="dv" class="off" role="dialog" aria-modal="true" aria-label="Rundetails"><div id="dvBox"></div></div>
+
+<div id="auth"><div class="ab">
+<h1>Hardloopwidget</h1>
+<p id="a0" style="color:var(--muted)">Even laden…</p>
+<div id="aForms" hidden>
+<p style="color:var(--muted);margin:0">Log in of maak een account met een uitnodigingscode.</p>
+<div class="at"><button id="aTl" type="button" aria-selected="true">Inloggen</button><button id="aTr" type="button" aria-selected="false">Account maken</button></div>
+<form id="aF" novalidate>
+<label id="aNmL" hidden>Naam (dit zien de anderen)<input id="aNm" autocomplete="given-name" maxlength="40"></label>
+<label>E-mailadres<input id="aEm" type="email" autocomplete="email" inputmode="email"></label>
+<label>Wachtwoord (minimaal 6 tekens)<input id="aPw" type="password" autocomplete="current-password"></label>
+<label id="aCdL" hidden>Uitnodigingscode<input id="aCd" autocomplete="off" autocapitalize="off"></label>
+<p id="aPriv" class="fh" hidden>Wat wordt bewaard: je naam, e-mailadres, runs, routes en instellingen. Andere leden zien alleen je naam en wat je zelf deelt op Home. Je lengte, gewicht en geboortedatum blijven privé. Onder Instellingen kun je je account en al je gegevens weer verwijderen.</p>
+<button id="aGo" type="submit">Inloggen</button>
+<button id="aRs" type="button" class="ghost">Wachtwoord vergeten?</button>
+</form>
+<p id="aErr" role="alert"></p>
+</div>
+</div></div>
+<script>
+(function(){
+const CFG={apiKey:"AIzaSyDrnsG_ZNvJCPkilbT64y_I6fBUhzYHr18",authDomain:"hardloopprogressie.firebaseapp.com",projectId:"hardloopprogressie",storageBucket:"hardloopprogressie.firebasestorage.app",messagingSenderId:"99495301922",appId:"1:99495301922:web:9fbffa29a23a7767e7cb7b"};
+const B='https://www.gstatic.com/firebasejs/10.14.1/';
+let MP=null;
+const mods=()=>MP||(MP=(async()=>{const [a,au,fs]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);const app=a.initializeApp(CFG);return{au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)}})());
+const $=id=>document.getElementById(id);
+let resolveUser,UID=null,CUR=null,NAME='',REG=false,mode='login';
+const userP=new Promise(r=>resolveUser=r);
+const dec=d=>{try{return JSON.parse(d.j)}catch(e){return d}};
+const DB={
+  doc:p=>({
+    async get(){const m=await mods();const s=await m.fs.getDoc(m.fs.doc(m.db,p));const ex=s.exists();return{exists:ex,data:()=>ex?dec(s.data()):undefined}},
+    async set(v){const m=await mods();await m.fs.setDoc(m.fs.doc(m.db,p),{j:JSON.stringify(v)})},
+    async delete(){const m=await mods();await m.fs.deleteDoc(m.fs.doc(m.db,p))}
+  }),
+  collection:n=>({onSnapshot(next,err){let un=()=>{};mods().then(m=>{un=m.fs.onSnapshot(m.fs.collection(m.db,n),sn=>{next({docs:sn.docs.map(d=>({id:d.id,data:()=>dec(d.data())}))})},e=>{if(err)err(e)})});return()=>un()}})
+};
+const PN={};
+const USER={id:async()=>UID,profiles:async ids=>{const m=await mods(),o={};await Promise.all(ids.map(async id=>{if(PN[id]==null){try{const s=await m.fs.getDoc(m.fs.doc(m.db,'members/'+id));PN[id]=s.exists()?(s.data().name||'Iemand'):'Iemand'}catch(e){PN[id]='Iemand'}}o[id]={name:PN[id]}}));return o}};
+window.claude={use:async n=>{if(n==='user'){await userP;return USER}if(n==='db'){await userP;return DB}return null}};
+
+function msg(t,ok){const e=$('aErr');e.textContent=t||'';e.className=ok?'ok':''}
+function show(w){$('auth').hidden=false;$('a0').hidden=w!=='load'&&w!=='off';$('aForms').hidden=w!=='form';if(w==='off')$('a0').textContent='Geen verbinding met de inlogdienst. Controleer je internet en laad de pagina opnieuw.';if(w==='load')$('a0').textContent='Even laden…'}
+function setMode(m){mode=m;const r=m==='reg';$('aTl').setAttribute('aria-selected',!r);$('aTr').setAttribute('aria-selected',r);$('aNmL').hidden=!r;$('aCdL').hidden=!r;$('aPriv').hidden=!r;$('aGo').textContent=r?'Account maken':'Inloggen';$('aPw').autocomplete=r?'new-password':'current-password';$('aRs').hidden=r;msg('')}
+const ERR={'auth/invalid-credential':'E-mailadres of wachtwoord klopt niet.','auth/wrong-password':'E-mailadres of wachtwoord klopt niet.','auth/user-not-found':'E-mailadres of wachtwoord klopt niet.','auth/invalid-email':'Dit e-mailadres is niet geldig.','auth/email-already-in-use':'Er bestaat al een account met dit e-mailadres. Kies Inloggen.','auth/weak-password':'Kies een wachtwoord van minimaal 6 tekens.','auth/too-many-requests':'Te veel pogingen. Wacht even en probeer het later opnieuw.','auth/network-request-failed':'Geen verbinding. Probeer het opnieuw.','auth/requires-recent-login':'Log opnieuw in en probeer het nog eens.','permission-denied':'De uitnodigingscode klopt niet.'};
+const eMsg=e=>ERR[e&&e.code]||('Er ging iets mis'+(e&&e.code?' ('+e.code+')':'')+'. Probeer het opnieuw.');
+
+function wipeLocal(){try{Object.keys(localStorage).filter(k=>!/^firebase/i.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+async function enter(u){
+  const m=await mods();let s=null;
+  try{s=await m.fs.getDoc(m.fs.doc(m.db,'members/'+u.uid))}catch(e){s=null}
+  if(!s||!s.exists()){await m.au.signOut(m.auth);show('form');setMode('login');msg('Dit account is niet geactiveerd. Kies Account maken en vul de uitnodigingscode in.');return}
+  NAME=s.data().name||'';PN[u.uid]=NAME;
+  if(localStorage.getItem('fb_uid')!==u.uid){wipeLocal();try{localStorage.setItem('fb_uid',u.uid)}catch(e){}location.reload();return}
+  CUR=u;UID=u.uid;$('acInfo').textContent='Ingelogd als '+NAME+' ('+(u.email||'')+')';
+  $('auth').hidden=true;resolveUser(u);
+}
+async function boot(){
+  let m;try{m=await mods()}catch(e){show('off');return}
+  m.au.onAuthStateChanged(m.auth,u=>{if(REG)return;if(!u){CUR=null;show('form');setMode('login');return}enter(u)});
+}
+async function submit(ev){
+  ev.preventDefault();msg('');
+  const em=$('aEm').value.trim(),pw=$('aPw').value,m=await mods(),go=$('aGo');
+  if(!em||!pw){msg('Vul je e-mailadres en wachtwoord in.');return}
+  go.disabled=true;
+  try{
+    if(mode==='login'){await m.au.signInWithEmailAndPassword(m.auth,em,pw)}
+    else{
+      const nm=$('aNm').value.trim(),cd=$('aCd').value.trim();
+      if(!nm){msg('Vul je naam in.');go.disabled=false;return}
+      if(!cd){msg('Vul de uitnodigingscode in.');go.disabled=false;return}
+      REG=true;let cred=null;
+      try{
+        cred=await m.au.createUserWithEmailAndPassword(m.auth,em,pw);
+        try{await m.fs.setDoc(m.fs.doc(m.db,'members/'+cred.user.uid),{code:cd,name:nm.slice(0,40)})}
+        catch(e2){try{await m.au.deleteUser(cred.user)}catch(e3){try{await m.au.signOut(m.auth)}catch(e4){}}throw e2}
+      }catch(e){REG=false;throw e}
+      REG=false;await enter(cred.user);
+    }
+  }catch(e){msg(eMsg(e))}
+  go.disabled=false;
+}
+$('aTl').onclick=()=>setMode('login');$('aTr').onclick=()=>setMode('reg');
+$('aF').addEventListener('submit',submit);
+$('aRs').onclick=async()=>{const em=$('aEm').value.trim();if(!em){msg('Vul eerst je e-mailadres in.');return}try{const m=await mods();await m.au.sendPasswordResetEmail(m.auth,em);msg('Als dit adres bij een account hoort, is er een e-mail verstuurd om je wachtwoord te herstellen. Kijk ook in je spam.',true)}catch(e){msg(eMsg(e))}};
+$('acOut').onclick=async()=>{try{const m=await mods();await m.au.signOut(m.auth)}catch(e){}wipeLocal();location.reload()};
+$('acDel').onclick=async()=>{
+  const pw=$('acPw').value,out=$('acMsg');if(!pw){out.textContent='Vul je wachtwoord in.';return}
+  const b=$('acDel');b.disabled=true;out.textContent='Bezig met verwijderen…';
+  try{
+    const m=await mods(),u=m.auth.currentUser;
+    await m.au.reauthenticateWithCredential(u,m.au.EmailAuthProvider.credential(u.email,pw));
+    const uid=u.uid,del=p=>m.fs.deleteDoc(m.fs.doc(m.db,p)).catch(()=>{});
+    let rs=[];try{const s=await m.fs.getDoc(m.fs.doc(m.db,'data/users/'+uid+'/runs'));if(s.exists())rs=(dec(s.data()).runs)||[]}catch(e){}
+    for(const r of rs)await del('data/users/'+uid+'/t_'+r.id);
+    await del('data/users/'+uid+'/runs');await del('data/users/'+uid+'/settings');await del('board/'+uid);await del('feed/'+uid);await del('reactions/'+uid);await del('members/'+uid);
+    await m.au.deleteUser(u);wipeLocal();location.reload();
+  }catch(e){out.textContent=(e&&e.code=='auth/invalid-credential'||e&&e.code=='auth/wrong-password')?'Wachtwoord klopt niet.':eMsg(e);b.disabled=false}
+};
+setMode('login');show('load');boot();
+})();
+</script>
+<script>
+const DAY=864e5;
+const MON=d=>{const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const DEF={gk:12.88,gs:3600,gd:'2027-09-01',z:[124,142,160,172,189,205],dq:4,dl:6,dx:2,dxf:'2027-03-01',pit:1,start:''};
+let S={...DEF},GK,GS,GP,P0,WMAX;
+try{const sv=localStorage.getItem('settings');if(sv){S={...DEF,...JSON.parse(sv)};if(S.ready===undefined)S.ready=true}}catch(e){}
+let runs=[];
+try{runs=JSON.parse(localStorage.getItem('runs')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('runs',JSON.stringify(runs))}catch(e){}syncDb()};
+const $=s=>document.querySelector(s);
+const nf=(n,d=1)=>n.toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const p2=n=>String(n).padStart(2,'0');
+const fPace=s=>{if(!isFinite(s))return'–';let m=Math.floor(s/60),r=Math.round(s%60);if(r==60){m++;r=0}return m+':'+p2(r)};
+const fTime=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+':'+p2(m)+':'+p2(s%60):m+':'+p2(s%60)};
+const parseTime=t=>{const a=String(t).trim().split(':').map(x=>parseFloat(x.replace(',','.')));if(a.some(isNaN)||a.length<2||a.length>3)return NaN;return a.length==3?a[0]*3600+a[1]*60+a[2]:a[0]*60+a[1]};
+const parseNum=v=>{v=String(v).trim();if(!v||v=='--')return NaN;v=v.includes('.')?v.replace(/,/g,''):v.replace(',','.');return parseFloat(v)};
+const dstr=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const dt=s=>new Date(s+'T12:00:00');
+const sorted=()=>[...runs].sort((a,b)=>a.date<b.date?-1:1);
+const weekStart=d=>{const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+
+function lineChart(el,pts,o){
+  if(pts.length<2){el.innerHTML='<div class="empty">Voeg minstens twee runs toe om de lijn te zien.</div>';return}
+  const W=600,H=220,L=44,R=12,T=14,B=26;
+  const xs=pts.map(p=>dt(p.date).getTime()),x0=xs[0],x1=xs[xs.length-1]||x0+1;
+  let ys=pts.map(p=>p.y);if(o.goal)ys=ys.concat(o.goal);
+  let lo=Math.min(...ys),hi=Math.max(...ys),pad=(hi-lo)*.15||5;lo-=pad;hi+=pad;
+  const X=t=>L+(x1==x0?.5:(t-x0)/(x1-x0))*(W-L-R);
+  const Y=v=>o.invert?T+(v-lo)/(hi-lo)*(H-T-B):T+(1-(v-lo)/(hi-lo))*(H-T-B);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">`;
+  for(let i=0;i<4;i++){const v=lo+(hi-lo)*i/3,y=Y(v);s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end">${o.fmt(v)}</text>`}
+  if(o.goal){const y=Y(o.goal);s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--goal)" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-R}" y="${y-5}" text-anchor="end" style="fill:var(--goal)">doel ${o.fmt(o.goal)}</text>`}
+  s+=`<polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" points="${pts.map((p,i)=>X(xs[i])+','+Y(p.y)).join(' ')}"/>`;
+  pts.forEach((p,i)=>{s+=`<circle cx="${X(xs[i])}" cy="${Y(p.y)}" r="3.5" fill="var(--accent)"/>`});
+  const f=d=>dt(d).toLocaleDateString('nl-NL',{day:'numeric',month:'short'});
+  s+=`<text x="${L}" y="${H-6}">${f(pts[0].date)}</text><text x="${W-R}" y="${H-6}" text-anchor="end">${f(pts[pts.length-1].date)}</text></svg>`;
+  el.innerHTML=s;
+}
+
+function barChart(el,rs){
+  const now=weekStart(new Date()),wk=[];
+  for(let i=11;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-7*i);wk.push({d,km:0})}
+  rs.forEach(r=>{const w=weekStart(dt(r.date)).getTime();const t=wk.find(x=>x.d.getTime()==w);if(t)t.km+=r.km});
+  const max=Math.max(10,...wk.map(w=>w.km))*1.1,W=600,H=220,L=36,B=26,T=14,bw=(W-L-8)/12;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Kilometers per week, laatste 12 weken">`;
+  for(let i=0;i<4;i++){const v=max*i/3,y=T+(1-v/max)*(H-T-B);s+=`<line x1="${L}" x2="${W-8}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end">${Math.round(v)}</text>`}
+  wk.forEach((w,i)=>{const h=w.km/max*(H-T-B),x=L+i*bw+4;s+=`<rect x="${x}" y="${H-B-h}" width="${bw-8}" height="${h}" rx="2" fill="var(--accent)"/>`;if(w.km>0)s+=`<text x="${x+(bw-8)/2}" y="${H-B-h-4}" text-anchor="middle">${Math.round(w.km)}</text>`;if(i%3==0)s+=`<text x="${x}" y="${H-6}">${w.d.toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}</text>`});
+  el.innerHTML=s+'</svg>';
+  return wk[wk.length-1].km;
+}
+
+function render(){
+  heroBase();const rs=sorted();ADJ=computeAdj(rs);{const sg=JSON.stringify([ADJ.delay,ADJ.vol,ADJ.modes,ADJ.cur]);if(sg!==ADJSIG){ADJSIG=sg;setTimeout(()=>{try{fillPlanSelect()}catch(e){}},0)}}$('#adjNote').innerHTML=ADJ.notes.length?'<div class="coach"><b>Coach</b>'+ADJ.notes.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>':'';renderPains();
+  const wkKm=barChart($('#cWeek'),rs);
+  const pace=rs.map(r=>({date:r.date,y:r.sec/r.km}));
+  lineChart($('#cPace'),pace.slice(-30),{fmt:fPace,goal:GP,invert:true,label:'Tempo per run in minuten per kilometer'});
+  lineChart($('#cHr'),rs.filter(r=>r.hr).map(r=>({date:r.date,y:r.hr})).slice(-30),{fmt:v=>Math.round(v),label:'Gemiddelde hartslag per run'});
+  const cut=dstr(new Date(Date.now()-28*DAY)),rec=rs.filter(r=>r.date>=cut);
+  $('#sWeek').textContent=nf(wkKm);
+  const k=rec.reduce((a,r)=>a+r.km,0),sec=rec.reduce((a,r)=>a+r.sec,0);
+  $('#sPace').textContent=k?fPace(sec/k):'–';
+  const hr=rec.filter(r=>r.hr);$('#sHr').textContent=hr.length?Math.round(hr.reduce((a,r)=>a+r.hr,0)/hr.length):'–';
+  const est=estimate(rs);
+  if(est){
+    const best=est.t,diff=best-GS;
+    $('#pred').textContent=fTime(best);
+    $('#predSub').textContent='Verwachte wedstrijdtijd op '+nf(GK,2)+' km, op basis van '+est.src+'.';
+    $('#prog').style.width=Math.min(100,GS/best*100)+'%';
+    const days=Math.ceil((dt(S.gd)-Date.now())/DAY),mo=dt(S.gd).toLocaleDateString('nl-NL',{month:'long',year:'numeric'});
+    hrInfo(est,rs);
+    $('#trendLine').textContent=trendText(est);
+    $('#gap').textContent=(diff>0?'Nog '+fTime(diff)+' sneller nodig':'Doel gehaald op papier')+' · doeltempo '+fPace(Math.floor(GP))+' min/km · '+(days>0?days+' dagen tot '+mo:mo+' is begonnen');
+  }
+  renderPlan();renderGoals(rs);renderFit(rs);renderStats(rs);renderFeed();renderList(rs);
+}
+
+const LF={t:'',m:'',s:'',n:10};
+function runCat(r){const q=(r.planText||'').split(':')[0];return EASYR.test(q)?'e':TEMPOR.test(q)?'t':INTVR.test(q)?'i':'o'}
+function bestT(r,k){
+  let b=0;const up=v=>{if(v>0&&(!b||v<b))b=v};
+  if(r.pb&&r.pb[k==1?0:k==5?1:2]>0)up(r.pb[k==1?0:k==5?1:2]);
+  const sp=(r.sp||[]).slice(0,Math.floor(r.km)).filter(x=>x>0);
+  if(sp.length>=k){for(let i=0;i+k<=sp.length;i++){let t=0;for(let j=i;j<i+k;j++)t+=sp[j];up(t)}}
+  if(r.km>=k&&r.sec>0)up(Math.round(r.sec/r.km*k));
+  return b;
+}
+const CATS=[['snelste kilometer',r=>bestT(r,1),1,v=>fPace(v)+' /km'],['snelste 5 km',r=>bestT(r,5),1,fTime],['snelste 10 km',r=>bestT(r,10),1,fTime],['snelste tempo (vanaf 3 km)',r=>r.km>=3?r.sec/r.km:0,1,v=>fPace(v)+' /km'],['langste run',r=>r.km,0,v=>nf(v,2)+' km']],MED=['\u{1F947}','\u{1F948}','\u{1F949}'],MEDN=['goud','zilver','brons'];
+function ranked(rs,c){const a=rs.map(r=>({r,v:CATS[c][1](r)})).filter(x=>x.v>0);a.sort((x,y)=>CATS[c][2]?x.v-y.v:y.v-x.v);let rank=0,prev=null;a.forEach((x,i)=>{if(prev===null||x.v!==prev){rank=i+1;prev=x.v}x.k=rank});return a}
+let _pod=null;
+function podium(){
+  const rs=sorted(),sig=rs.length+'|'+rs.reduce((a,r)=>a+r.sec+r.km*7+((r.pb||[]).reduce((x,y)=>x+y,0)),0);
+  if(_pod&&_pod.sig==sig)return _pod.M;
+  const M={};CATS.forEach((c,i)=>{const a=ranked(rs,i);if(a.length<4)return;a.filter(x=>x.k<=3).forEach(x=>(M[x.r.id]=M[x.r.id]||[]).push([c[0],x.k]))});
+  _pod={sig,M};return M;
+}
+function recBadge(id){const L=podium()[id];if(!L||!L.length)return'';L.sort((x,y)=>x[1]-y[1]);return `<div class="rec">${L.map(([l,k])=>`<span title="${MEDN[k-1]}">${MED[k-1]} ${l[0].toUpperCase()+l.slice(1)} (${MEDN[k-1]})</span>`).join(' · ')}</div>`}
+function topLine(c){const a=ranked(sorted(),c).filter(x=>x.k>=2&&x.k<=3);return a.length?a.map(x=>`${MED[x.k-1]} ${CATS[c][3](x.v)} (${dt(x.r.date).toLocaleDateString('nl-NL',{day:'numeric',month:'short'})})`).join(' · '):''}
+const rowHtml=r=>`<li><div data-open="${r.id}" style="cursor:pointer;flex:1"><b>${nf(r.km,2)} km</b> in ${fTime(r.sec)}<br>${recBadge(r.id)}<small>${dt(r.date).toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · ${fPace(r.sec/r.km)} min/km${r.hr?' · '+r.hr+' bpm':''}</small>${r.sp&&r.sp.length?'<br><small>Per km: '+r.sp.map(fPace).join(' · ')+'</small>':''}${r.hs&&r.hs.length?'<br><small>Hartslag per km: '+r.hs.join(' · ')+'</small>':''}</div><button class="ghost" data-id="${r.id}" aria-label="Verwijder run">Verwijder</button></li>`;
+function renderList(rs){
+  const bar=$('#lf');if(!bar)return;
+  const months=[...new Set(rs.map(r=>r.date.slice(0,7)))].sort().reverse(),sh=S.shoes||[];
+  bar.innerHTML=`<select id="lfT" aria-label="Soort training"><option value="">Alle soorten</option><option value="e">Rustig en lang</option><option value="t">Tempo</option><option value="i">Interval en fartlek</option><option value="o">Zonder schema</option></select><select id="lfM" aria-label="Maand"><option value="">Alle maanden</option>${months.map(m=>`<option value="${m}">${new Date(m+'-01T12:00:00').toLocaleDateString('nl-NL',{month:'long',year:'numeric'})}</option>`).join('')}</select>${sh.length?`<select id="lfS" aria-label="Schoen"><option value="">Alle schoenen</option>${sh.map(x=>`<option value="${esc(x.id)}">${esc(x.n)}</option>`).join('')}<option value="-">Zonder schoen</option></select>`:''}`;
+  $('#lfT').value=LF.t;$('#lfM').value=LF.m;if($('#lfS'))$('#lfS').value=LF.s;
+  renderRows(rs);
+}
+function renderRows(rs){
+  const f=rs.filter(r=>(!LF.t||runCat(r)==LF.t)&&(!LF.m||r.date.slice(0,7)==LF.m)&&(!LF.s||(LF.s=='-'?!r.sh:r.sh==LF.s))).reverse(),shown=f.slice(0,LF.n),on=!!(LF.t||LF.m||LF.s);
+  $('#list').innerHTML=shown.length?shown.map(rowHtml).join(''):'<li class="empty">'+(on?'Geen runs gevonden met deze filters.':'Nog geen runs. Voeg je eerste run toe of importeer uit Garmin.')+'</li>';
+  $('#lfC').textContent=rs.length?(on?f.length+' van '+rs.length+' runs':rs.length+' run'+(rs.length==1?'':'s')+' in totaal')+(f.length>shown.length?', je ziet de nieuwste '+shown.length:'')+'.':'';
+  $('#lfMore').hidden=f.length<=shown.length;
+}
+document.addEventListener('change',e=>{const id=e.target.id;if(id=='lfT'||id=='lfM'||id=='lfS'){LF.t=$('#lfT').value;LF.m=$('#lfM').value;LF.s=$('#lfS')?$('#lfS').value:'';LF.n=10;renderRows(sorted())}});
+document.addEventListener('click',e=>{if(e.target.id=='lfMore'){LF.n+=20;renderRows(sorted())}});
+const say=t=>{$('#msg').textContent=t};
+$('#fd').value=dstr(new Date());
+$('#f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const km=parseNum($('#fk').value);let sec=parseTime($('#ft').value);const pc=parseTime($('#fp').value);if(!(sec>0)&&pc>0&&km>0)sec=pc*km;const sp=($('#fsp').value.match(/\d+:\d+/g)||[]).map(parseTime).filter(x=>x>0),hs=($('#fhs').value.match(/\d+/g)||[]).map(Number);let hr=parseInt($('#fh').value)||0;if(!hr&&hs.length)hr=Math.round(hs.reduce((a,b)=>a+b,0)/hs.length);
+  if(!(km>0)||!(sec>0)){say('Vul de afstand in, en daarnaast de tijd of het gemiddelde tempo. Bijvoorbeeld 10,5 en 52:30.');return}
+  runs.push({id:Date.now()+''+Math.random().toString(36).slice(2,6),date:$('#fd').value,km,sec,hr,plan:$('#fs').value,sh:defShoe(),planText:((PO.find(o=>o.key==$('#fs').value)||{}).text)||'',sp,hs});
+  save();render();say('Run opgeslagen.');['fk','ft','fp','fh','fsp','fhs'].forEach(i=>$('#'+i).value='');fillPlanSelect();
+});
+$('#list').addEventListener('click',e=>{const id=e.target.dataset.id;if(!id)return;runs=runs.filter(r=>r.id!=id);save();render()});
+
+function parseCSV(t){
+  const rows=[];let row=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch=='"')q=true;else if(ch==','){row.push(c);c=''}
+    else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;row.push(c);c='';if(row.some(x=>x))rows.push(row);row=[]}
+    else c+=ch}
+  row.push(c);if(row.some(x=>x))rows.push(row);return rows;
+}
+$('#csv').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rows=parseCSV((await f.text()).replace(/^\uFEFF/,''));
+  const h=rows[0].map(x=>x.trim().toLowerCase());
+  const find=fn=>h.findIndex(fn);
+  const iT=find(x=>/activity type|activiteitstype|type activiteit/.test(x)),iD=find(x=>/^(date|datum)/.test(x)),iK=find(x=>/^(distance|afstand)/.test(x)),
+        iS=find(x=>/^(time|tijd)$/.test(x)),iH=find(x=>/avg hr|gem\. ?hf|gem(iddelde)? hartslag|gem\. hartslag/.test(x));
+  if(iD<0||iK<0||iS<0){say('Dit CSV-bestand heeft geen kolommen voor datum, afstand en tijd.');return}
+  let add=0;
+  rows.slice(1).forEach(r=>{
+    if(iT>=0&&!/run|hardlo|ren/i.test(r[iT]||''))return;
+    const date=(r[iD]||'').slice(0,10),km=parseNum(r[iK]),sec=parseTime((r[iS]||'').trim()),hr=iH>=0?Math.round(parseNum(r[iH]))||0:0;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!(km>0)||!(sec>0))return;
+    if(runs.some(x=>x.date==date&&Math.abs(x.km-km)<0.05))return;
+    runs.push({id:'g'+date+km,date,km,sec,hr});add++;
+  });
+  save();render();say(add+' runs geïmporteerd uit Garmin.');e.target.value='';
+});
+
+$('#bkCopy').onclick=async()=>{
+  const t=JSON.stringify({app:'hardloop',v:2,date:dstr(new Date()),runs,settings:S});$('#bkOut').value=t;$('#bkOut').focus();$('#bkOut').select();
+  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  $('#bkMsg').textContent=ok?'Back-up gekopieerd. Plak hem in een notitie of mail.':'Selecteer de tekst in het vak en kopieer hem zelf (lang indrukken, dan Kopiëren).';
+};
+$('#bkLoad').onclick=()=>{
+  const m=t=>{$('#bkMsg').textContent=t};
+  try{
+    const d=JSON.parse($('#bkIn').value.trim()),list=Array.isArray(d)?d:d.runs;if(!Array.isArray(list))throw 0;
+    let n=0;list.forEach(r=>{if(r&&r.date&&r.km>0&&r.sec>0&&!runs.some(x=>x.id==r.id||(x.date==r.date&&Math.abs(x.km-r.km)<0.05))){runs.push({...r,id:r.id||Date.now()+Math.random().toString(36).slice(2,6),hr:r.hr||0,plan:r.plan||'',sp:r.sp||[],hs:r.hs||[]});n++}});
+    if($('#bkSet').checked&&d.settings&&typeof d.settings=='object'&&!Array.isArray(d.settings)){S={...S,...d.settings,ready:true};try{localStorage.setItem('settings',JSON.stringify(S))}catch(e){}applySettings();fillSettings()}
+    save();render();m(n+' run'+(n==1?'':'s')+' toegevoegd'+($('#bkSet').checked&&d.settings?' en instellingen overgenomen':'')+'.');$('#bkIn').value='';
+  }catch(err){m('Dit is geen geldige back-up. Plak de volledige tekst.')}
+};
+const ZN=[['Zone 1','Herstel, heel rustig'],['Zone 2','Duurtempo, praten lukt'],['Zone 3','Tempo, comfortabel hard'],['Zone 4','Drempel, zwaar'],['Zone 5','Maximaal, korte pieken']];
+function renderZones(){$('#zones').innerHTML=ZN.map((z,i)=>`<tr><td>${z[0]}</td><td>${S.z[i]}–${S.z[i+1]} bpm</td><td>${z[1]}</td></tr>`).join('')}
+function applySettings(){
+  if(S.ready===undefined)S.ready=runs.length>0;
+  if(S.ready&&!S.start)S.start=dstr(MON(new Date()));
+  if(S.ready)try{localStorage.setItem('settings',JSON.stringify(S))}catch(e){}
+  if(!Array.isArray(S.wd)){S.wd=[S.dq,S.dl];S.wd2=S.dx>=0?[S.dq,S.dl,S.dx]:[];S.wd2f=S.dxf||''}
+  if(!Array.isArray(S.types))S.types=['int','tempo','fart','lang'];
+  GK=S.gk;GS=S.gs;GP=GS/GK;P0=MON(S.start?dt(S.start):new Date());WMAX=Math.max(6,Math.floor((dt(S.gd)-P0)/(7*DAY)));
+}
+const RACE_BOOST=.02,RIEGEL=1.07;
+const vo2c=v=>-4.60+.182258*v+.000104*v*v,pmx=t=>.8+.1894393*Math.exp(-.012778*t)+.2989558*Math.exp(-.1932605*t);
+function vdotOf(m,sec){const t=sec/60;return vo2c(m/t)/pmx(t)}
+function estimate(rs,gk,asOf){gk=gk||GK;
+  const HM=S.z[5],RH=S.z[4]/HM,now=asOf||Date.now();
+  const all=rs.filter(r=>r.km>=4);
+  if(!all.length)return null;
+  const last=dt(rs[rs.length-1].date).getTime(),gap=Math.max(0,Math.floor((now-last)/DAY));
+  let pool=all.filter(r=>now-dt(r.date).getTime()<=90*DAY);const old=!pool.length;if(old)pool=all;
+  const P=pool.map(r=>{
+    const age=Math.max(0,(now-dt(r.date).getTime())/DAY),credit=r.hr>0?Math.max(0,Math.min(.08,(RH-r.hr/HM)*.45)):0;
+    const eff=r.hr>0?Math.min(1,(r.hr/HM)/RH):.7;
+    return{t:r.sec*Math.pow(gk/r.km,RIEGEL)*(1-credit),age,q:/^(Tempoloop|Tempo in blokken|Tempo op|Doeltempo|Intervallen|Drempelintervallen|Korte intervallen)/.test((r.planText||'').split(':')[0]),w:Math.pow(.5,age/21)*(.6+.4*eff)};
+  });
+  const srt=[...P].sort((a,b)=>a.t-b.t),tw=srt.reduce((a,q)=>a+q.w,0);let acc=0,sw=0,st=0;
+  for(const q of srt){if(acc>=.6*tw&&sw>0)break;acc+=q.w;sw+=q.w;st+=q.w*q.t}
+  const mean=st/sw;let base=mean,trend=null;
+  const Q=P.filter(q=>q.q);
+  if(Q.length>=3&&Math.max(...Q.map(q=>q.age))-Math.min(...Q.map(q=>q.age))>=14){
+    let W0=0,Mx=0,My=0;Q.forEach(q=>{W0+=q.w;Mx+=q.w*q.age;My+=q.w*Math.log(q.t)});Mx/=W0;My/=W0;
+    let sxy=0,sxx=0;Q.forEach(q=>{sxy+=q.w*(q.age-Mx)*(Math.log(q.t)-My);sxx+=q.w*(q.age-Mx)**2});
+    if(sxx>0){const b=sxy/sxx,adj=Math.max(Math.log(.93),Math.min(Math.log(1.07),My-b*Mx-Math.log(mean)));base=mean*Math.exp(.5*adj);trend=Math.max(-.08,Math.min(.08,b*30))}
+  }
+  const detr=gap>7?Math.min(.25,.0045*(gap-7)):0;
+  return{t:base*(1+detr)*(1-RACE_BOOST),tfit:base*(1+detr),base,gap,detr,trend,n:P.length,src:'je '+(P.length>1?P.length+' laatste runs':'laatste run')+(old?' (lang geleden)':'')+', waarbij recente runs zwaarder wegen'};
+}
+function fitAt(rs,ts){
+  const sub=rs.filter(r=>r.km>=4&&dt(r.date).getTime()<=ts);if(!sub.length)return null;
+  const HM=S.z[5],RH=S.z[4]/HM;
+  const T=sub.map(r=>{const age=Math.max(0,(ts-dt(r.date).getTime())/DAY),credit=r.hr>0?Math.max(0,Math.min(.08,(RH-r.hr/HM)*.45)):0;return r.sec*Math.pow(10/r.km,RIEGEL)*(1-credit)*(1+Math.min(.15,.002*Math.max(0,age-14)))}).sort((a,b)=>a-b);
+  const best=T.length>1?(T[0]+T[1])/2:T[0],gap=Math.max(0,Math.floor((ts-dt(sub[sub.length-1].date).getTime())/DAY)),detr=gap>7?Math.min(.25,.0045*(gap-7)):0;
+  return vdotOf(10000,best*(1+detr));
+}
+function renderFit(rs){
+  const el=$('#fitBox');if(!el)return;
+  const now=Date.now(),first=rs.length?dt(rs[0].date).getTime():now,ts=[];
+  for(let t=now;t>=first&&ts.length<27;t-=7*DAY)ts.unshift(t);
+  const pts=ts.map(t=>({date:dstr(new Date(t)),y:fitAt(rs,t)})).filter(p=>p.y!=null);
+  if(!pts.length){el.innerHTML='<p class="empty">Zodra je een run van minstens 4 km hebt opgeslagen, zie je hier je conditie.</p>';return}
+  const cur=pts[pts.length-1].y,ref=pts.find(p=>dt(p.date).getTime()>=now-28*DAY&&p!==pts[pts.length-1]),d=ref?cur-ref.y:null,need=vdotOf(GK*1000,GS);
+  el.innerHTML=`<div class="chart" style="padding:14px"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span style="font-size:44px;font-weight:800;color:var(--accent);line-height:1">${nf(cur,1)}</span><span style="color:var(--muted)">conditiescore${d!=null&&Math.abs(d)>=.05?' \u00b7 '+(d>0?'+':'\u2212')+nf(Math.abs(d),1)+' in 4 weken':''}</span></div><div id="fitChart" style="margin-top:8px"></div><p id="fitPath" style="margin:4px 0 0;font-weight:500"></p><p style="color:var(--muted);font-size:13px;margin:6px 0 0">De score (VDOT) volgt je beste recente prestaties. Een rustige run laat hem niet dalen. Hij daalt alleen als je lang niet loopt of als je beste prestaties ouder worden. Hoger is beter, en een punt erbij is ruwweg 2 tot 3% sneller. Voor je doel (${nf(GK,2)} km in ${fTime(GS)}) heb je ongeveer ${nf(need,1)} nodig.</p></div>`;
+  fitChart($('#fitChart'),pts,need);
+  const wl=(dt(S.gd).getTime()-now)/(30*DAY);
+  if(wl>0&&need-cur>0)$('#fitPath').textContent='Tot je doeldatum heb je nog '+nf(need-cur,1)+' punten nodig, ongeveer '+nf((need-cur)/Math.max(.5,wl),1)+' per maand.'+(d!=null?' De laatste 4 weken groeide je '+(d>=0?'+':'\u2212')+nf(Math.abs(d),1)+'.':'');
+  else if(need-cur<=0)$('#fitPath').textContent='Je conditiescore is al hoog genoeg voor je doel. Houd hem vast.';
+}
+function trendText(e){
+  const p=[];
+  if(e.trend!=null&&Math.abs(e.trend)>=.01)p.push('Trend: '+(e.trend>0?nf(e.trend*100,1)+'% sneller per maand':nf(-e.trend*100,1)+'% langzamer per maand')+'.');
+  if(e.detr>0)p.push('Je liep '+e.gap+' dagen niet. Daarom reken ik '+nf(e.detr*100,0)+'% conditieverlies mee.');
+  return p.join(' ');
+}
+function hrInfo(est,rs){
+  const hr=S.z[4],cut=dstr(new Date(Date.now()-28*DAY)),h=rs.filter(r=>r.date>=cut&&r.hr>0).map(r=>r.hr);
+  let t='Racehartslag ongeveer '+hr+' bpm (bovenkant zone 4, '+Math.round(hr/S.z[5]*100)+'% van je max).';
+  if(h.length){const m=Math.max(...h);t+=' Je hoogste gemiddelde hartslag in de laatste 4 weken was '+m+' bpm: '+(hr>m?(hr-m)+' bpm ruimte.':'daar zit je al op of erboven.')}
+  $('#hrLine').textContent=t;
+}
+function heroBase(){
+  const mo=dt(S.gd).toLocaleDateString('nl-NL',{month:'long',year:'numeric'});
+  $('#goalLine').textContent='Doel: '+nf(GK,2)+' km in '+fTime(GS)+', '+mo;
+  $('#predSub').textContent='Voorspelde tijd op '+nf(GK,2)+' km. Voeg een run toe vanaf 3 km.';
+  $('#gap').textContent='Doeltempo: '+fPace(Math.floor(GP))+' min/km';
+  $('#pred').textContent='–';$('#prog').style.width='0';$('#hrLine').textContent='';$('#trendLine').textContent='';
+}
+applySettings();renderZones();
+let planOff=Math.max(0,Math.min(WMAX,Math.floor((Date.now()-P0)/(7*DAY))));
+const zn=n=>`zone ${n} (${S.z[n-1]}–${S.z[n]})`;
+const DL=['Zo','Ma','Di','Wo','Do','Vr','Za'];
+function curWeek(){return Math.max(0,Math.min(WMAX,Math.floor((Date.now()-P0)/(7*DAY))))}
+let ADJ=null,ADJSIG='';
+function daysSince(d){return Math.floor((Date.now()-dt(d).getTime())/DAY)}
+function adjFor(w){
+  const A=ADJ;if(!A||w<A.cur)return{delay:0,vf:1,mode:''};
+  return{delay:A.delay,vf:Math.min(1,A.vol+.1*(w-A.cur)),mode:A.modes[w-A.cur]||''};
+}
+function roles(days){
+  const ds=[...new Set((days||[]).map(Number))].filter(d=>d>=0&&d<=6).sort((a,b)=>((a+6)%7)-((b+6)%7));
+  if(!ds.length)return{l:6,q:null,extra:[]};
+  const l=ds.includes(6)?6:ds.includes(0)?0:ds[ds.length-1],rest=ds.filter(d=>d!=l);
+  if(!rest.length)return{l,q:null,extra:[]};
+  const li=(l+6)%7,gap=d=>(li-(d+6)%7+7)%7,sc=d=>gap(d)<2?100+(2-gap(d)):Math.abs(gap(d)-2);
+  const q=rest.slice().sort((a,b)=>sc(a)-sc(b))[0];
+  return{l,q,extra:rest.filter(d=>d!=q)};
+}
+function eff(){
+  const n=Math.max(1,(S.wd||[]).length);let lr=+S.lr||0,tr=+S.tr||0;const wk=+S.wk||0;
+  if(!tr&&wk)tr=Math.max(3,wk/n);
+  if(!lr&&wk)lr=Math.max(3,wk*(n>1?.4:1));
+  if(lr&&!tr)tr=Math.max(3,lr*.6);
+  return{lr,tr,wk};
+}
+function sessions(w0){
+  const AD=adjFor(w0),W=WMAX,w=w0>=W-2?w0:Math.max(0,Math.min(W-3,w0-AD.delay)),vf=AD.vf,mode=AD.mode;
+  const rec=w%4==3,taper=w0>=W-2,goal=w0>=W,k=w%4,L=S.pit?1:0,b1=Math.round(W*.3),b2=Math.round(W*.57),early=w<b1,spec=w>=b2,gp=fPace(Math.floor(GP)),out=[];
+  const wk2=(S.wd2&&S.wd2.length&&S.wd2f)?Math.max(0,Math.round((dt(S.wd2f)-P0)/(7*DAY))):1e9,days=w0>=wk2?S.wd2:S.wd,R=roles(days),T=S.types||[],has=t=>T.includes(t),E=eff();
+  let q;
+  const easyMin=Math.max(20,Math.round(((E.tr>0?E.tr*6.3:30)+w)*vf));
+  const tm=Math.min(easyMin,Math.round(Math.min(35,15+4*L+w*.6)*vf)),cm=Math.min(15,8+Math.floor(w/4)),gm=Math.round(Math.min(40,12+3*L+Math.max(0,w-b2)*1.4)*vf),gb=Math.min(15,8+Math.floor(Math.max(0,w-b2)/2));
+  const VO=`Intervallen: ${Math.min(8,4+L+Math.floor(w/6))}×3 min hard in ${zn(5)}, met 2 min rustig in ${zn(1)} ertussen`;
+  const TH=`Drempelintervallen: ${3+L+Math.min(2,Math.floor(w/8))}×6 min hard in ${zn(4)}, met 90 s rustig in ${zn(1)} ertussen`;
+  const TP=`Tempoloop: ${tm} min tempo in totaal, zonder pauze. Eerste ${Math.max(0,tm-5)} min in ${zn(3)}, laatste 5 min in ${zn(4)}`;
+  const TB=`Tempo in blokken: 3×${cm} min in ${zn(3)}, met 2 min rustig in ${zn(1)} ertussen (${3*cm} min tempo in totaal)`;
+  const GT=`Tempoloop op doeltempo: ${gm} min aaneen op ${gp}/km in ${zn(4)}`;
+  const GI=`Doeltempo-blokken: 3×${gb} min op ${gp}/km in ${zn(4)}, met 2 min rustig in ${zn(1)} ertussen (${3*gb} min doeltempo in totaal)`;
+  if(goal)q=`Activering: 20 min ${zn(2)} met 4 versnellingen van 20 s`;
+  else if(w0==W-2)q=`Scherpte: 5×1 km op ${fPace(GP*.985)}/km in ${zn(4)}, 2 min rust`;
+  else if(w0==W-1)q=`Scherpte: 3×1 km op doeltempo ${gp}/km in ${zn(4)}, 2 min rust`;
+  else if(rec)q=has('fart')?`Fartlek: ${6+2*L}×1 min hard in ${zn(4)}, met 2 min rustig in ${zn(1)} ertussen`:`Rustige duurloop met versnellingen: ${Math.max(20,easyMin-5)} min in ${zn(2)}, 6×20 s vlot`;
+  else{
+    const pool=(early?[[VO,'int'],[TP,'tempo'],[TH,'int']]:spec?[[GT,'tempo'],[GI,'tempo'],[TP,'tempo']]:[[TP,'tempo'],[VO,'int'],[TB,'tempo']]).filter(x=>has(x[1]));
+    if(pool.length)q=pool[k%pool.length][0];
+    else if(has('fart'))q=`Fartlek: ${6+2*L}×1 min hard in ${zn(4)}, met 2 min rustig in ${zn(1)} ertussen`;
+    else q=`Rustige duurloop: ${Math.max(20,easyMin)} min in ${zn(2)}, 6×20 s vlot`;
+  }
+  const cap=Math.max(10,GK*1.3),base=Math.max(5,GK*.62)-(1-L)*2;
+  let km=Math.min(cap,(E.lr>0?Math.min(E.lr,cap):base)+w*.3);if(rec)km*=.75;if(taper)km=Math.max(5,cap*.55);km=Math.round(km*vf*2)/2;
+  const LN=has('lang')?'Lange duurloop':'Rustige duurloop';
+  let sat=goal?`Doelpoging: ${nf(GK,2)} km in ${fTime(GS)} (${gp}/km)`:(()=>{const x=k==2&&!taper?Math.min(5,3+Math.floor(w/10)):0,y=k==1&&spec&&!taper?4:0,e=Math.min(km,x||y);
+    if(x&&km>x)return `${LN}: ${nf(km)} km in totaal. Eerste ${nf(km-x)} km in ${zn(2)}, laatste ${x} km in ${zn(3)}`;
+    if(y&&km>y)return `${LN}: ${nf(km)} km in totaal. Eerste ${nf(km-y)} km in ${zn(2)}, laatste ${y} km op doeltempo ${gp}/km in ${zn(4)}`;
+    return `${LN}: ${nf(km)} km in totaal, alles in ${zn(2)}`})();
+  const EZ=`Rustige duurloop: ${easyMin} min in ${zn(2)}`,ez=f=>Math.round(km*f*2)/2;
+  const ex=R.extra.map((d,i)=>{
+    const tk=Math.round(Math.min(10,(E.tr>0?Math.max(3,Math.min(8,E.tr)):7)+Math.floor(w/6))*(rec?.8:1)*vf*2)/2,hardTue=i==0&&has('int')&&S.pit&&!rec&&!taper&&k==0&&!mode;
+    return[d,hardTue?`Korte intervallen: ${Math.min(8,5+Math.floor(w/8))}×2 min hard in ${zn(4)}, met 2 min rustig in ${zn(1)} ertussen`:i==0?`Duurloop met versnellingen: ${nf(tk)} km in ${zn(2)}, 6×20 s vlot`:`Rustige duurloop: ${Math.max(20,easyMin-5)} min in ${zn(2)}`];
+  });
+  if(mode=='rest'){q='Rust: geen hardlopen. Wandelen of fietsen mag zolang het geen pijn doet.';sat='Rust: geen hardlopen. Bouw pas weer op als de pijn weg is.';ex.forEach(e=>e[1]='Rust: geen hardlopen.')}
+  else if(mode=='easy'){q=EZ;sat=`Rustige duurloop: ${nf(ez(.7))} km in ${zn(2)}, zonder versnellingen`;ex.forEach(e=>e[1]=`Rustige loop: ${Math.max(20,easyMin-5)} min in zone 1 tot 2`)}
+  else if(mode=='light'){q=EZ;sat=`${LN}: ${nf(ez(.85))} km in ${zn(2)}`;ex.forEach(e=>e[1]=`Rustige loop: ${Math.max(20,easyMin-5)} min in zone 1 tot 2`)}
+  ex.forEach(e=>out.push([(e[0]+6)%7,DL[e[0]],e[1]]));
+  if(R.q!=null)out.push([(R.q+6)%7,DL[R.q],q]);
+  out.push([(R.l+6)%7,DL[R.l],sat]);
+  return out.sort((a,b)=>a[0]-b[0]);
+}
+const EASYR=/^(Lange duurloop|Duurloop met versnellingen|Rustige|Activering)/,TEMPOR=/^(Tempoloop|Tempo in blokken|Tempo op|Doeltempo)/,INTVR=/^(Intervallen|Drempelintervallen|Korte intervallen|Fartlek|Scherpte)/;
+const sevTxt=v=>v>=7?'ernstig':v>=4?'matig':'licht';
+function analyze(r,rs){
+  const g=[],w=[],z=S.z,h=r.hr||0,t=(r.planText||'').split(':')[0],avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  let sc=0;
+  const idx=rs.findIndex(x=>x.id==r.id),prev=rs.slice(0,idx>=0?idx:rs.length);
+  const part=r.km-Math.floor(r.km)>=.1,sp=r.sp&&r.sp.length?(part?r.sp.slice(0,-1):r.sp):[],hs=r.hs&&r.hs.length?(part?r.hs.slice(0,-1):r.hs):[];
+  const easy=EASYR.test(t),tempo=TEMPOR.test(t),intv=INTVR.test(t);
+  const zs=(()=>{if(!r.hb||!r.hb.length)return null;let tt=0,hi=0;for(let i=0;i<r.hb.length;i+=2){const b=r.hb[i]+2,q=r.hb[i+1];tt+=q;if(b>=z[2])hi+=q}return tt>120?{hi:hi/tt}:null})(),pf=r.pf||null,pcs=x=>Math.round(x*100);
+  if(pf&&!intv&&pf.pcv!=null&&pf.hlo!=null)g.push(`Ik keek naar de hele run, niet alleen naar gemiddelden: je tempo schommelde ${nf(pf.pcv,1)}% en je hartslag lag het grootste deel van de tijd tussen ${pf.hlo} en ${pf.hhi} bpm (hoogste: ${pf.hmax}).`);
+  if(h&&easy&&zs){
+    if(zs.hi>.25){w.push(`Je gemiddelde hartslag (${h}) lijkt rustig, maar ${pcs(zs.hi)}% van de tijd zat je boven zone 2 (vanaf ${z[2]} bpm). Die pieken kosten herstel. Loop rustiger, ook bergop, of neem even een wandelstukje.${r.tp>=22?' Het was warm, dat verklaart een deel.':''}`);if(!(r.tp>=22))sc--}
+    else if(zs.hi<=.1){g.push(`Je bleef ${100-pcs(zs.hi)}% van de tijd in zone 2 of lager: precies goed voor een rustige duurloop.`);sc++}
+    else g.push(`Je hartslag bleef grotendeels in zone 2. ${pcs(zs.hi)}% van de tijd zat je erboven.`);
+  }else if(h&&easy){if(h>z[2]+3){w.push(`Je gemiddelde hartslag (${h}) lag boven zone 2 (tot ${z[2]}). Loop rustiger, dan herstel je beter en bouw je je duurvermogen op.`);sc--}else{g.push(`Je hartslag (${h}) bleef in of onder zone 2: precies goed voor een rustige duurloop.`);sc++}}
+  if(h&&tempo){if(h<z[2]-4)w.push(`Je hartslag (${h}) bleef onder zone 3 (vanaf ${z[2]}). Je kon harder: loop de volgende tempoloop iets sneller.`);else if(h>z[4]){w.push(`Je hartslag (${h}) kwam boven zone 4 (${z[4]}). Dat is te hard voor tempo en kost extra herstel.`);sc--}else{g.push(`Je hartslag (${h}) zat in het tempogebied (zone 3 tot 4). Goed uitgevoerd.`);sc++}}
+  if(hs.length&&intv){const m=Math.max(...hs,(r.pf&&r.pf.hmax)||0);if(m>=z[3]){g.push(`Je kwam tot ${m} bpm (zone 4 of hoger): de intensiteit is gehaald.`);sc++}else w.push(`Je hoogste kilometerhartslag was ${m} bpm, onder zone 4 (${z[3]}). Durf in de herhalingen harder te gaan.`)}
+  const mk=/:\s*(\d+(?:,\d+)?) km/.exec(r.planText||'');
+  if(mk){const pk=parseFloat(mk[1].replace(',','.'));if(r.km<.9*pk){w.push(`Je liep ${nf(r.km,1)} km, korter dan de geplande ${nf(pk,1)} km. Dat is niet erg als je moe was, maar bouw de afstand rustig op.`);sc--}else if(r.km>=.95*pk)g.push(`Je liep de geplande afstand (${nf(pk,1)} km).`)}
+  if(sp.length>=4&&!intv){const hf=Math.floor(sp.length/2),a=avg(sp.slice(0,hf)),b=avg(sp.slice(sp.length-hf)),d=(b-a)/a;if(d<-.02){g.push('Je liep de tweede helft sneller dan de eerste. Sterk verdeeld.');sc++}else if(d>.05){w.push(`Je tweede helft was ${Math.round(d*100)}% langzamer dan de eerste. Begin iets rustiger, dan hou je het tempo beter vol.`);sc--}else if(!(pf&&pf.pcv!=null))g.push('Je tempo was gelijkmatig verdeeld.')}
+  if(hs.length>=5&&!intv){const n3=Math.floor((hs.length-1)/3),a=avg(hs.slice(1,1+n3)),b=avg(hs.slice(-n3));if(b-a>10)w.push(`Je hartslag liep ${Math.round(b-a)} bpm op tijdens de run. Dat kan wijzen op vermoeidheid, warmte of te weinig vocht.`)}
+  const cat=x=>{const q=(x.planText||'').split(':')[0];return EASYR.test(q)?'e':TEMPOR.test(q)?'t':INTVR.test(q)?'i':'o'},E=x=>(x.km/(x.sec/3600))*100/x.hr;
+  const c=cat(r);
+  if(h&&(c=='e'||c=='t')){const refs=prev.filter(x=>x.hr>0&&x.km>=3&&cat(x)==c).slice(-3);if(refs.length>=2){const pct=E(r)/avg(refs.map(E))-1;if(pct>=.02){g.push(`Je was ${nf(pct*100,1)}% efficiënter dan je vorige vergelijkbare runs: sneller bij dezelfde hartslag. Dat is progressie.`);sc++}else if(pct<=-.03){w.push(`Je was ${nf(-pct*100,1)}% minder efficiënt dan je vorige vergelijkbare runs. Slaap, voeding en stress spelen mee. Neem het rustig aan.`);sc--}}}
+  if(pf){
+    if(!intv&&pf.pcv!=null){if((easy||tempo)&&pf.pcv>=10){w.push(`Je tempo wisselde sterk (${nf(pf.pcv,1)}% schommeling over de hele run). Probeer een gelijkmatiger tempo of loop op gevoel van hartslag in plaats van op snelheid.`);sc--}else if(pf.pcv<=5.5&&r.km>=3){g.push(`Heel gelijkmatig tempo over de hele run (${nf(pf.pcv,1)}% schommeling).`);sc++}}
+    if(!intv&&pf.dr!=null&&pf.tot>=1500){if(pf.dr>=7){w.push(`Je hartslag dreef op: van ${pf.h1} bpm in de eerste helft naar ${pf.h2} bpm in de tweede, terwijl je tempo gelijk bleef (${nf(pf.dr,1)}% minder efficiënt). ${r.tp>=22?'Bij '+r.tp+'°C is dat normaal: warmte verhoogt je hartslag. Drink extra.':'Dat wijst op vermoeidheid, warmte of te weinig vocht.'}`);if(!(r.tp>=22))sc--}else if(pf.dr<=3){g.push(`Weinig hartslagdrift (${pf.h1} naar ${pf.h2} bpm bij gelijk tempo): een stevige aerobe basis.`);sc++}}
+    if(easy&&!zs&&pf.hmax&&pf.hmax>z[3])w.push(`Je hartslag piekte tot ${pf.hmax} bpm tijdens een rustige run. Let op heuvels en versnellingen.`);
+    if(intv&&pf.rp&&pf.rp.length>=2){
+      const R=pf.rp,fp=a=>fPace(a),pa=avg(R.map(x=>x[1])),ha=Math.round(avg(R.map(x=>x[2]).filter(x=>x>0))||0),m=/(\d+)×/.exec(r.planText||''),f=R[0][1],l=R[R.length-1][1],dp=l/f-1;
+      g.push(`Ik zie ${R.length} harde stukken${m?' (gepland: '+m[1]+')':''}, gemiddeld ${fp(pa)}/km${ha?' met ${ha} bpm':''}.`.replace('${ha}',ha));
+      if(dp>.04){w.push(`Je herhalingen werden langzamer: van ${fp(f)}/km in de eerste naar ${fp(l)}/km in de laatste. Begin iets rustiger, dan hou je alle herhalingen vol.`);sc--}
+      else if(dp<=.02){g.push(`Alle herhalingen ongeveer even snel (eerste ${fp(f)}/km, laatste ${fp(l)}/km). Sterk uitgevoerd.`);sc++}
+      if(R[R.length-1][2]-R[0][2]>=12)w.push(`Je hartslag in de herhalingen liep op van ${R[0][2]} naar ${R[R.length-1][2]} bpm bij gelijk tempo. Een beetje is normaal, maar zoveel kan duiden op vermoeidheid of te korte rust.`);
+    }else if(intv&&pf.rp&&pf.rp.length<2&&/^(Intervallen|Drempelintervallen|Korte intervallen|Fartlek)/.test(t))w.push('Ik zie weinig verschil tussen hard en rustig in je tempo. Loop de snelle stukken echt harder en de rustige stukken echt rustig.');
+    if(pf.cm){const ce=pf.cm<120?pf.cm*2:pf.cm;if(ce<160)w.push(`Je cadans was gemiddeld ${ce} stappen per minuut. Iets kortere, snellere passen (richting 165 tot 175) sparen vaak je knieën en kuiten.`)}
+  }
+  if(r.tp!=null&&r.tp>=22)w.push(`Het was ${r.tp}\u00b0C. Warmte verhoogt je hartslag bij gelijk tempo en vergroot je vochtverlies. Loop bij warm weer op hartslag in plaats van op tempo, en drink extra.`);
+  else if(r.tp!=null&&r.tp<=0)w.push(`Het was ${r.tp}\u00b0C. Loop je extra goed warm en let op gladheid.`);
+  if(r.sl&&r.sl<=2)w.push('Je gaf aan slecht te hebben geslapen. Dat drukt je tempo en hartslag, dus lees deze run met een korreltje zout.');
+  const wk=d=>MON(dt(d)).getTime(),cur=wk(r.date),wkm=rs.filter(x=>wk(x.date)==cur&&x.date<=r.date).reduce((a,x)=>a+x.km,0),pw=rs.filter(x=>wk(x.date)==cur-7*DAY).reduce((a,x)=>a+x.km,0);
+  const ag=ageOf(),bmi=(+S.gw>0&&+S.ln>0)?+S.gw/((+S.ln/100)**2):0,lim=(ag>=50||bmi>=30)?1.2:1.3;
+  if(pw>5&&wkm/pw>lim)w.push(`Je weekvolume ligt ${Math.round((wkm/pw-1)*100)}% hoger dan vorige week. Bouw voorzichtig op, ongeveer ${lim<1.3?'5 tot 10':'10 tot 15'}% per week, om blessures te voorkomen.${lim<1.3?' Pezen en gewrichten hebben meer tijd nodig om te wennen aan de belasting.':''}`);
+  if(ag>=40&&(tempo||intv)&&!(r.fe&&r.fe<=3))w.push(`Na een pittige training heeft je lichaam vanaf ${ag>=50?'ongeveer 50':'40'} jaar vaak iets meer herstel nodig. Houd minstens twee dagen tussen zware trainingen en laat rustig lopen echt rustig zijn.`);
+  const hx=hmaxExp();if(hx&&pf&&pf.hmax&&pf.hmax>hx+12)w.push(`Je hartslag piekte op ${pf.hmax} bpm, ruim boven de verwachte maximale hartslag van ongeveer ${hx} voor je leeftijd. Dat kan kloppen, maar controleer je zones en meting (een polsmeter geeft soms te hoge pieken).`);
+  const kc=kcalOf(r);if(kc&&r.km>=3)g.push(`Deze run verbrandde ongeveer ${kc.k} kcal (${kc.how=='hartslag'?'berekend met je hartslag, leeftijd, gewicht en geslacht':'geschat op basis van je gewicht en afstand'}).`);
+  const act=(S.pains||[]).filter(p=>!p.done&&daysSince(p.date)<=28&&p.date<=r.date&&daysSince(r.date)<=10);
+  if(act.length)w.push(`Je hebt een klacht gemeld (${[...new Set(act.map(p=>p.loc))].join(' en ')}). Let op je gevoel en houd je aan de aanpassingen in het schema.`);
+  if(r.fe){if(r.fe<=3){w.push(`Je gaf deze run een ${r.fe}. Luister naar je lijf en neem de volgende training rustiger als je je moe of pijnlijk voelt.`);sc--}else if(r.fe>=8){g.push(`Je gaf deze run een ${r.fe}: je voelde je sterk.`);sc++}}
+  if(!g.length&&!w.length)g.push('Run opgeslagen. Voor uitgebreidere feedback is een GPX-bestand met hartslag en tempo per kilometer nodig.');
+  const tip=sc>0?'Goed uitgevoerd. Ga door volgens het schema. Voel je je fris, dan mag je de volgende training iets pittiger aanpakken.':sc<0?'Houd de volgende training rustig en kijk eerst hoe je herstelt voordat je weer intensief gaat.':'Houd je volgende training aan het schema en let op je gevoel.';
+  return{good:g,warn:w,tip:tip+((r.sl&&r.sl<=2)||(r.en&&r.en<=2)?' Je sliep slecht of had weinig energie: neem de volgende training rustiger als je dat nog voelt.':''),score:Math.max(-1,Math.min(1,sc))};
+}
+function coachHtml(r){
+  const a=analyze(r,sorted()),li=x=>`<li>${esc(x)}</li>`;
+  return `<div class="coach"><b>Coach</b>${a.good.length?`<p class="cg">Goed</p><ul>${a.good.map(li).join('')}</ul>`:''}${a.warn.length?`<p class="cw">Let op</p><ul>${a.warn.map(li).join('')}</ul>`:''}<p>${esc(a.tip)}</p></div>`;
+}
+function coachLine(id){const r=runs.find(x=>x.id==id);if(!r)return '';const a=analyze(r,sorted());return a.warn[0]?'Let op: '+a.warn[0]:a.good[0]?'Goed: '+a.good[0]:''}
+function computeAdj(rs){
+  const A={delay:0,vol:1,modes:[],notes:[],cur:curWeek()};
+  const act=(S.pains||[]).filter(p=>!p.done&&daysSince(p.date)<=28);
+  if(rs.length){
+    const gap=daysSince(rs[rs.length-1].date);
+    if(gap>=14){A.delay=Math.min(10,Math.floor(gap/14));A.vol=gap>=60?.6:gap>=28?.75:.9;if(gap>=28)A.modes=gap>=60?['easy','light']:['light'];A.notes.push(`Je liep al ${gap} dagen niet. Het schema is ${A.delay} ${A.delay>1?'weken':'week'} teruggezet en begint rustig.`)}
+    else if(!act.length){const sc=rs.slice(-3).map(r=>analyze(r,rs).score),gd=sc.filter(x=>x>0).length,bd=sc.filter(x=>x<0).length;
+      if(sc.length>=2&&gd>=2&&bd==0){A.delay=-1;A.notes.push('Je laatste runs gingen goed. Het schema loopt een week vooruit.')}
+      else if(sc.length>=2&&bd>=2){A.delay=1;A.notes.push('Je laatste runs gingen minder goed. Het schema herhaalt een week zodat je kunt herstellen.')}}
+  }
+  if(act.length){
+    const m=Math.max(...act.map(p=>+p.sev)),loc=[...new Set(act.map(p=>p.loc))].join(' en ');
+    if(m>=7){A.modes=['rest','easy','light'];A.notes.push(`Je hebt ernstige klachten (${loc}). Deze week rust, daarna rustig opbouwen. Laat het bekijken door een huisarts of fysiotherapeut.`)}
+    else if(m>=4){A.modes=['easy','easy','light'];A.notes.push(`Je hebt matige klachten (${loc}). Twee weken alleen rustige trainingen, geen intervallen of tempo.`)}
+    else{A.modes=['light'];A.notes.push(`Je hebt lichte klachten (${loc}). Deze week geen intensieve training.`)}
+    A.delay=Math.max(A.delay,0);
+  }
+  return A;
+}
+function renderPains(){
+  const L=(S.pains||[]).slice().reverse();
+  $('#plist').innerHTML=L.length?L.map(p=>`<li><div><b>${esc(p.loc)}</b> \u00b7 ${sevTxt(+p.sev)} (${+p.sev}/10)<br><small>${esc(dt(p.date).toLocaleDateString('nl-NL',{day:'numeric',month:'short'}))}${p.note?' \u00b7 '+esc(p.note):''}${p.done?' \u00b7 beter sinds '+esc(dt(p.done).toLocaleDateString('nl-NL',{day:'numeric',month:'short'})):''}</small></div><span>${p.done?'':`<button class="ghost" data-pd="${esc(p.id)}">Beter</button> `}<button class="ghost" data-px="${esc(p.id)}">Verwijder</button></span></li>`).join(''):'<li class="empty">Geen klachten gemeld.</li>';
+}
+function renderPlan(){
+  const el=$('#plan');let h='';
+  for(let w=planOff;w<=Math.min(WMAX,planOff+3);w++){
+    const ws=new Date(P0);ws.setDate(ws.getDate()+7*w);
+    const ph=w>=WMAX?'Doelweek':w>=WMAX-2?'Afbouw':w>=Math.round(WMAX*.57)?'Specifiek, doeltempo':w>=Math.round(WMAX*.3)?'Opbouw, tempo en drempel':'Basis, snelheid en tempo';
+    h+=`<div class="wk"><h3>Week van ${ws.toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}<small>${ph} · ${sessions(w).length}× per week${w%4==3?' · herstelweek':''}${adjFor(w).mode?' · aangepast':''}</small></h3>`;
+    sessions(w).forEach(s=>{
+      const d=new Date(ws);d.setDate(d.getDate()+s[0]);const r=runs.find(x=>x.plan==w+'-'+s[1])||runs.find(x=>!x.plan&&x.date==dstr(d));
+      h+=`<div class="ses${r?' done':''}"${r?` data-open="${r.id}" role="button" tabindex="0" style="cursor:pointer"`:''}><b>${s[1]}</b><span>${r&&r.planText?r.planText:s[2]}${r?'<br>Gedaan: '+nf(r.km,2)+' km, '+fPace(r.sec/r.km)+' min/km'+(r.hr?', '+r.hr+' bpm':''):''}</span></div>`;
+    });
+    h+='</div>';
+  }
+  el.innerHTML=h;
+}
+$('#pPrev').onclick=()=>{planOff=Math.max(0,planOff-4);renderPlan()};
+$('#pNext').onclick=()=>{planOff=Math.min(WMAX,planOff+4);renderPlan()};
+let PO=[];
+function onPlanPick(){const o=PO.find(x=>x.key==$('#fs').value),t=dstr(new Date());$('#planInfo').textContent=o?'Gepland: '+o.text:'';if(o)$('#fd').value=o.date>t?t:o.date}
+function fillPlanSelect(){
+  const cur=Math.max(0,Math.min(WMAX,Math.floor((Date.now()-P0)/(7*DAY))));PO=[];
+  for(let w=Math.max(0,cur-1);w<=Math.min(WMAX,cur+2);w++){
+    const ws=new Date(P0);ws.setDate(ws.getDate()+7*w);
+    sessions(w).forEach(s=>{const d=new Date(ws);d.setDate(d.getDate()+s[0]);PO.push({key:w+'-'+s[1],date:dstr(d),d,day:s[1],text:s[2]})});
+  }
+  const sel=$('#fs'),t=dstr(new Date());
+  sel.innerHTML='<option value="">Andere run (niet in het schema)</option>'+PO.map(o=>`<option value="${o.key}">${o.day} ${o.d.toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}: ${o.text.split(':')[0]}</option>`).join('');
+  const pick=PO.find(o=>o.date>=t&&!runs.some(r=>r.plan==o.key));
+  sel.value=pick?pick.key:'';onPlanPick();
+}
+$('#fs').addEventListener('change',onPlanPick);
+const fk=$('#fk'),ft=$('#ft'),fp=$('#fp');
+const sync=src=>{const km=parseNum(fk.value);if(!(km>0))return;if(src=='p'){const p=parseTime(fp.value);if(p>0)ft.value=fTime(p*km)}else{const s=parseTime(ft.value);if(s>0)fp.value=fPace(s/km)}};
+ft.addEventListener('input',()=>sync('t'));fp.addEventListener('input',()=>sync('p'));fk.addEventListener('input',()=>sync('k'));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cl=o=>JSON.parse(JSON.stringify(o));
+let DBH=null,ME=null,loaded=false,peers={},tmr=null;
+function summary(rs){
+  const w0=weekStart(new Date()).getTime(),cut=dstr(new Date(Date.now()-28*DAY));
+  const wk=rs.filter(r=>weekStart(dt(r.date)).getTime()==w0).reduce((a,r)=>a+r.km,0);
+  const rc=rs.filter(r=>r.date>=cut),k=rc.reduce((a,r)=>a+r.km,0),s=rc.reduce((a,r)=>a+r.sec,0);
+  const e=estimate(rs);
+  return{uid:ME,goals:pubGoals(),gk:S.mainPub===false?0:GK,gs:GS,wk,mo:rs.filter(r=>r.date.slice(0,7)==dstr(new Date()).slice(0,7)).reduce((a,r)=>a+r.km,0),k4:k,pace:k?s/k:0,pred:e?e.t:0,upd:Date.now()};
+}
+function syncDb(){
+  if(!DBH||!ME||!loaded)return;
+  clearTimeout(tmr);
+  tmr=setTimeout(()=>{DBH.doc('data/users/'+ME+'/runs').set({runs}).catch(()=>{});DBH.doc('data/users/'+ME+'/settings').set(S).catch(()=>{});if(S.ready){DBH.doc('board/'+ME).set(summary(runs)).catch(()=>{});shareFeed()}},600);
+}
+async function renderBoard(){
+  const ids=Object.keys(peers);if(!ids.length)return;
+  let ps={};try{ps=await(await claude.use('user')).profiles(ids)}catch(e){}
+  const rows=ids.map(id=>peers[id]).filter(Boolean).sort((a,b)=>(b.k4||0)-(a.k4||0));
+  $('#grp').hidden=false;
+  $('#board').innerHTML='<table><tr><td></td><td>Week</td><td>4 weken</td><td>Tempo</td><td>Doel</td><td>Voorspeld</td></tr>'+rows.map(r=>`<tr><td>${esc((ps[r.uid]&&ps[r.uid].name)||'Iemand')}${r.uid==ME?' (jij)':''}</td><td>${nf(r.wk||0)}</td><td>${nf(r.k4||0)}</td><td>${r.pace?fPace(r.pace):'–'}</td><td>${r.gk?nf(r.gk,2)+' km in '+fTime(r.gs):'–'}</td><td>${r.pred?fTime(r.pred):'–'}</td></tr>`).join('')+'</table>'+rows.filter(r=>(r.goals||[]).length).map(r=>`<p style="margin:10px 0 0"><b>${esc((ps[r.uid]&&ps[r.uid].name)||'Iemand')}</b> heeft als doel: ${r.goals.map(g=>esc(g.n)+' ('+nf(g.km,2)+' km in '+fTime(g.sec)+', '+esc(g.date)+')').join('; ')}</p>`).join('')+ranksHtml(rows,ps);
+}
+async function initDb(){
+  try{
+    const user=await claude.use('user'),db=await claude.use('db');
+    if(!user||!db)return;
+    ME=await user.id();if(!ME)return;DBH=db;
+    try{
+      const snap=await db.doc('data/users/'+ME+'/runs').get(),d=snap.exists?cl(snap.data()):null;
+      if(d&&Array.isArray(d.runs))d.runs.forEach(r=>{if(!(r&&r.date))return;const x=runs.find(y=>y.id==r.id||(y.date==r.date&&Math.abs(y.km-r.km)<.05));if(x){if(r.trk&&!x.trk)Object.assign(x,r);if(r.tl&&!x.tl)x.tl=r.tl;if(r.cd&&!x.cd)x.cd=r.cd;if(r.hb&&!x.hb)x.hb=r.hb;if(r.pb&&!x.pb)x.pb=r.pb;if(r.up!=null&&x.up==null){x.up=r.up;x.dn=r.dn;delete x.noel}if(r.planText)x.planText=r.planText;if(!x.plan&&r.plan)x.plan=r.plan}else runs.push(r)});
+    }catch(e){}
+    try{const ss=await db.doc('data/users/'+ME+'/settings').get();if(ss.exists){S={...DEF,...cl(ss.data())};try{localStorage.setItem('settings',JSON.stringify(S))}catch(e){}}}catch(e){}
+    loaded=true;save();onSettings();fillSettings();enrichRuns();
+    db.collection('board').onSnapshot(snap=>{peers={};snap.docs.forEach(d=>{const v=d.data();if(v&&v.uid)peers[v.uid]=cl(v)});renderBoard()},()=>{});
+    db.collection('feed').onSnapshot(sn=>{FEED={};sn.docs.forEach(d=>{const v=d.data();if(v&&v.uid)FEED[v.uid]=cl(v)});renderFeed()},()=>{});
+    db.collection('reactions').onSnapshot(sn=>{const loc=REACT[ME];REACT={};sn.docs.forEach(d=>{const v=d.data();if(v&&v.uid)REACT[v.uid]=cl(v)});if(loc&&loc.u&&(!REACT[ME]||loc.u>(REACT[ME].u||0)))REACT[ME]=loc;renderFeed()},()=>{});
+  }catch(e){}
+}
+async function initShot(){
+  try{
+    const s=await claude.use('sample');if(!s)return;
+    const lim=await s.limits();if(!lim||!lim.images)return;
+    $('#shotBox').hidden=false;
+    $('#shot').addEventListener('change',async e=>{
+      const max=lim.images.maxCount||5;shots=shots.concat([...e.target.files]).slice(0,max);e.target.value='';$('#shotGo').hidden=$('#shotClr').hidden=!shots.length;$('#shotMsg').textContent=shots.length+' screenshot(s) toegevoegd (maximaal '+max+'). Voeg er meer toe of kies Lees screenshots uit.';
+    });
+    $('#shotClr').onclick=()=>{shots=[];$('#shotGo').hidden=$('#shotClr').hidden=true;$('#shotMsg').textContent='';$('#shotList').innerHTML=''};
+    $('#shotGo').addEventListener('click',async()=>{
+      const files=shots;if(!files.length)return;
+      const msg=$('#shotMsg');msg.textContent='Screenshot wordt uitgelezen…';
+      try{
+        const res=await s.json(`Dit zijn screenshots van een of meer hardloopactiviteiten (bijvoorbeeld uit Garmin Connect of Strava). Screenshots van dezelfde activiteit horen bij elkaar. Lees de waarden af en antwoord ALLEEN met JSON in deze vorm: {"runs":[{"date":"YYYY-MM-DD" of null,"km":getal,"time":"u:mm:ss of mm:ss","avgHr":getal of null,"splits":["m:ss" tempo per kilometer],"hrSplits":[hartslag per kilometer als getallen]}]}, met één element per activiteit. Gebruik null of een lege lijst als iets niet zichtbaar is en verzin niets. Vandaag is ${dstr(new Date())}.`,{images:files,cache:false});
+        const list=(res.runs||[]).map(x=>({...x,km:Number(String(x.km).replace(',','.')),sec:parseTime(x.time)})).filter(x=>x.km>0&&x.sec>0);
+        if(!list.length)throw 0;
+        if(list.length>1){showShotList(list);msg.textContent=list.length+' runs gevonden. Vink aan wat je wilt opslaan.';return}
+        const d=list[0],km=d.km;
+        if(d.date&&/^\d{4}-\d{2}-\d{2}$/.test(d.date)){$('#fd').value=d.date;const o=PO.find(x=>x.date==d.date);if(o){$('#fs').value=o.key;$('#planInfo').textContent='Gepland: '+o.text}}
+        fk.value=String(km).replace('.',',');ft.value=d.time||'';sync('t');
+        $('#fh').value=d.avgHr||'';$('#fsp').value=(d.splits||[]).join(', ');$('#fhs').value=(d.hrSplits||[]).join(', ');
+        shots=[];$('#shotGo').hidden=$('#shotClr').hidden=true;msg.textContent='Ingevuld. Controleer de waarden en kies Run opslaan.';
+      }catch(err){msg.textContent='Uitlezen is niet gelukt. Vul de run handmatig in.'}
+    });
+  }catch(e){}
+}
+const DN=[['Ma',1],['Di',2],['Wo',3],['Do',4],['Vr',5],['Za',6],['Zo',0]],TYN=[['int','Intervallen'],['tempo','Tempoloop'],['fart','Fartlek'],['lang','Lange duurloop']];
+const chipHtml=(n,a)=>a.map(x=>`<label><input type="checkbox" name="${n}" value="${x[1]}">${x[0]}</label>`).join('');
+$('#sWD').innerHTML=chipHtml('wd',DN);$('#sWD2').innerHTML=chipHtml('wd2',DN);$('#sTY').innerHTML=chipHtml('ty',TYN.map(x=>[x[1],x[0]]));
+['sK','sT','sD','sZ','sP'].forEach(i=>$('#'+i).required=true);
+const chk=n=>[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(i=>isNaN(+i.value)?i.value:+i.value);
+const setChk=(n,v)=>document.querySelectorAll(`input[name="${n}"]`).forEach(i=>i.checked=v.map(String).includes(i.value));
+function ageOf(){if(!S.bd)return 0;const b=dt(S.bd),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a>0&&a<110?a:0}
+function hmaxExp(){const a=ageOf();return a?Math.round(208-.7*a):0}
+function kcalOf(r){
+  const W=+S.gw||0;if(!(W>0)||!(r.sec>0)||!(r.km>0))return null;
+  const A=ageOf(),base=W*(r.km*1.036+r.sec/3600);
+  const kt=(hr)=>{const m=-55.0969+.6309*hr+.1988*W+.2017*A,f=-20.4022+.4472*hr-.1263*W+.074*A;return(S.sx=='m'?m:S.sx=='v'?f:(m+f)/2)/4.184};
+  let k=0,how='afstand';
+  if(A&&r.hb&&r.hb.length){let t=0,sec=0;for(let i=0;i<r.hb.length;i+=2){t+=kt(Math.max(95,r.hb[i]+2))*r.hb[i+1]/60;sec+=r.hb[i+1]}if(sec>60){t+=Math.max(0,r.sec-sec)/60*kt(Math.max(95,r.hr||130));k=t;how='hartslag'}}
+  if(!k&&A&&r.hr>0){k=kt(Math.max(95,r.hr))*r.sec/60;how='hartslag'}
+  if(!k)k=base;else k=Math.min(base*1.35,Math.max(base*.75,k));
+  return{k:Math.round(k),how};
+}
+function bodySum(){
+  const sx={m:'Man',v:'Vrouw',x:'Anders'}[$('#sSX').value]||'',bd=$('#sBD').value,ln=$('#sLN').value.trim(),gw=$('#sGW').value.trim();
+  const a=bd?(()=>{const b=dt(bd),n=new Date();let y=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))y--;return y>0&&y<110?y:0})():0;
+  const x=[sx,a?a+' jaar':'',ln?ln+' cm':'',gw?gw+' kg':''].filter(Boolean);
+  $('#u6').textContent=x.length?x.join(' · '):'Niet ingevuld';
+  $('#bodyHint').textContent=a?'Verwachte maximale hartslag voor jouw leeftijd: ongeveer '+Math.round(208-.7*a)+' slagen per minuut. Dit is een gemiddelde, jouw eigen maximum kan hoger of lager liggen.':'';
+}
+function sumUp(){bodySum();
+  try{
+    const set=(i,t)=>{const e=$('#'+i);if(e)e.textContent=t};
+    const k=$('#sK').value,t=$('#sT').value,d=$('#sD').value;
+    set('u1',k&&t?k+' km in '+t+(d?' · '+dt(d).toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'}):''):'Nog niet ingevuld');
+    const w=chk('wd');set('u2',w.length?w.length+'× per week · '+DN.filter(x=>w.includes(x[1])).map(x=>x[0]).join(', '):'Kies je loopdagen');
+    const z=($('#sZ').value.match(/\d+/g)||[]);set('u3',z.length==6?'Zone 1 begint bij '+z[0]+' en zone 5 loopt tot '+z[5]+' slagen':'Nog niet ingevuld');
+    set('u4','Runs delen: '+($('#sS').value=='1'?'ja':'nee')+' · Meldingen: '+($('#sM').value=='1'?'aan':'uit'));
+  }catch(e){}
+}
+function schSum(){sumUp();
+  const d=chk('wd'),R=roles(d),t=chk('ty'),x=[];
+  if(!d.length){$('#schSum').textContent='';return}
+  const n=v=>DL[v];
+  if(R.q!=null)x.push(n(R.q)+': '+(t.some(y=>['int','tempo','fart'].includes(y))?'kwaliteit':'rustig'));
+  R.extra.forEach(v=>x.push(n(v)+': rustig'));x.push(n(R.l)+': '+(t.includes('lang')?'lang':'duurloop'));
+  $('#schSum').textContent=d.length+'× per week. '+x.join(', ')+'.';
+}
+document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#sf'))schSum()});document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#sf'))sumUp()});
+function fillSettings(){
+  const r=S.ready;
+  $('#sK').value=r?String(S.gk).replace('.',','):'';$('#sT').value=r?fTime(S.gs):'';$('#sD').value=r?S.gd:'';$('#sZ').value=r?S.z.join(', '):'';
+  setChk('wd',r?S.wd:[]);setChk('wd2',r?(S.wd2||[]):[]);setChk('ty',(r?S.types:['int','tempo','fart','lang']).map(t=>TYN.find(x=>x[0]==t)?t:t));$('#sXF').value=r?(S.wd2f||''):'';$('#sLR').value=r&&S.lr?String(S.lr).replace('.',','):'';$('#sTR').value=r&&S.tr?String(S.tr).replace('.',','):'';$('#sWK').value=r&&S.wk?String(S.wk).replace('.',','):'';$('#sSX').value=S.sx||'';$('#sBD').value=S.bd||'';$('#sLN').value=S.ln?String(S.ln):'';$('#sGW').value=S.gw?String(S.gw).replace('.',','):'';schSum();document.querySelectorAll('#sf .sg').forEach((g,i)=>g.open=!r||i<2);$('#sP').value=r?S.pit:'';$('#sN').value=S.mainName||'';$('#sV').value=S.mainPub===false?'0':'1';$('#sS').value=S.share===false?'0':'1';$('#sR').value=S.route===false?'0':'1';$('#sM').value=S.notif===false?'0':'1';
+}
+let wasReady=null;
+function gate(){
+  $('#tabs').classList.toggle('off',!S.ready);$('#welcome').hidden=!!S.ready;
+  if(!S.ready)showTab('set');else if(wasReady===false)showTab('feed');
+  wasReady=!!S.ready;
+}
+function onSettings(){applySettings();renderZones();planOff=Math.max(0,Math.min(WMAX,Math.floor((Date.now()-P0)/(7*DAY))));render();fillPlanSelect();gate()}
+$('#sf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const gk=parseNum($('#sK').value),gs=parseTime($('#sT').value),z=($('#sZ').value.match(/\d+/g)||[]).map(Number),gd=$('#sD').value;
+  if(!(gk>0)||!(gs>0)||!gd||z.length!=6||z.some((v,i)=>i&&v<=z[i-1])||$('#sP').value===''||!chk('wd').length||chk('wd').length>6||chk('wd2').length>6||(chk('wd2').length&&!$('#sXF').value)){$('#sMsg').textContent='Controleer je gegevens. Zones zijn zes oplopende getallen, de doeltijd is bijvoorbeeld 1:00:00, kies 1 tot 6 loopdagen en vul een datum in als je later andere dagen kiest.';return}
+  const bd=$('#sBD').value,ln=parseNum($('#sLN').value)||0,gw=parseNum($('#sGW').value)||0;
+  let ba=0;if(bd){const b=dt(bd),n=new Date();ba=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))ba--}
+  if((bd&&(ba<10||ba>100))||($('#sLN').value.trim()&&(ln<120||ln>230))||($('#sGW').value.trim()&&(gw<30||gw>250))){$('#sMsg').textContent='Controleer je gegevens bij Over mij: leeftijd tussen 10 en 100, lengte tussen 120 en 230 cm en gewicht tussen 30 en 250 kg.';document.querySelector('#g5').open=true;return}
+  S={...S,sx:$('#sSX').value,bd,ln:Math.round(ln),gw:Math.round(gw*10)/10,gk,gs,gd,z,wd:chk('wd'),wd2:chk('wd2'),wd2f:chk('wd2').length?$('#sXF').value:'',types:chk('ty').map(t=>TYN.find(x=>x[1]==t)?TYN.find(x=>x[1]==t)[0]:t),lr:Math.max(0,parseNum($('#sLR').value)||0),tr:Math.max(0,parseNum($('#sTR').value)||0),wk:Math.max(0,parseNum($('#sWK').value)||0),pit:+$('#sP').value,ready:true,mainName:$('#sN').value.trim().slice(0,60),mainPub:$('#sV').value=='1',share:$('#sS').value=='1',route:$('#sR').value=='1',notif:$('#sM').value=='1'};
+  try{localStorage.setItem('settings',JSON.stringify(S))}catch(err){}
+  syncDb();onSettings();$('#sMsg').textContent='Instellingen opgeslagen. Je schema is bijgewerkt.';
+});
+const TM={'Trainingsschema':'home','Afstand per week':'home','Tempo per run':'home','Hartslag per run':'home','Run toevoegen':'runs','Garmin koppelen':'runs','Laatste runs':'runs','Groep':'grp','Instellingen':'set','Activiteit':'feed','Mijn doelen':'home','Klachten':'runs','Conditie':'home','Zonetijd':'st','Belasting en vorm':'st','Records':'st','Kalender en badges':'st','Schoenen':'st'};
+document.querySelectorAll('main>.hero,main>.stats,main>section').forEach(el=>{const h=el.querySelector('h2');el.dataset.tab=h?(TM[h.textContent]||'home'):'home'});
+function showTab(t){document.querySelectorAll('main [data-tab]').forEach(el=>el.classList.toggle('off',el.dataset.tab!=t));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));const tt={feed:'Home',home:'Mijn voortgang',runs:'Runs',grp:'Groep',st:'Statistiek',set:'Instellingen'};if($('#topT'))$('#topT').textContent=tt[t]||''}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+fillSettings();showTab('feed');gate();
+const ZCOL=['#3B82F6','#22C55E','#FACC15','#F97316','#EF4444'];
+const defShoe=()=>{const x=(S.shoes||[]).find(q=>q.def);return x?x.id:''};
+function profile(T){
+  const n=T.t.length;if(n<80)return null;const tot=T.t[n-1];if(!(tot>240))return null;
+  const S0=Math.floor(tot),d=new Float32Array(S0+1),h=new Float32Array(S0+1);let j=0;
+  for(let q=0;q<=S0;q++){while(j<n-2&&T.t[j+1]<q)j++;const a=T.t[j],b=T.t[j+1],f=b>a?Math.min(1,Math.max(0,(q-a)/(b-a))):0;d[q]=(j+f)*T.s;h[q]=(T.hr[j]||0)+((T.hr[j+1]||0)-(T.hr[j]||0))*f}
+  const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))},pc=(a,f)=>{const b=a.slice().sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.floor(f*b.length))]};
+  const vel=w=>{const v=[];for(let q=0;q+w<=S0;q++)v.push((d[q+w]-d[q])/w);return v};
+  const s0=Math.min(300,Math.floor(tot*.1)),v60=vel(60).filter((_,q)=>q>=s0),v20=vel(20);
+  const o={tot:Math.round(tot)};
+  o.pcv=v60.length>30?+(sd(v60)/mean(v60)*100).toFixed(1):null;
+  const hh=[];for(let q=s0;q<=S0;q++)if(h[q]>0)hh.push(h[q]);
+  if(hh.length>60){o.hlo=Math.round(pc(hh,.1));o.hhi=Math.round(pc(hh,.9));let mx=0;for(let q=30;q<=S0;q+=5){let a=0,c=0;for(let k=q-30;k<q;k++)if(h[k]>0){a+=h[k];c++}if(c>20&&a/c>mx)mx=a/c}o.hmax=Math.round(mx)}
+  const hi=pc(v20,.9),rp=[];
+  if(tot>600&&hi>0){
+    const thr=.88*hi,mk=new Uint8Array(S0+1);for(let q=0;q<v20.length;q++)if(v20[q]>thr)for(let k=q+5;k<=q+15&&k<=S0;k++)mk[k]=1;
+    let q=0;const seg=[];while(q<=S0){if(mk[q]){let e=q;while(e<=S0&&mk[e])e++;if(seg.length&&q-seg[seg.length-1][1]<=30)seg[seg.length-1][1]=e;else seg.push([q,e]);q=e}else q++}
+    const ok=seg.filter(x=>x[1]-x[0]>=40).slice(0,20);let hs2=0,hn=0,ns=0,nn=0;
+    ok.forEach(x=>{hs2+=d[x[1]]-d[x[0]];hn+=x[1]-x[0]});ns=d[S0]-hs2;nn=S0-hn;
+    if(ok.length>=2&&hn>0&&nn>60&&(ns/nn)/(hs2/hn)<.8)ok.forEach(x=>{const dur=x[1]-x[0],sp=(d[x[1]]-d[x[0]])/dur,hs=[];for(let k=x[0];k<x[1];k++)if(h[k]>0)hs.push(h[k]);rp.push([dur,Math.round(1000/sp),Math.round(mean(hs))])});
+  }
+  o.rp=rp;
+  if(!rp.length&&S0-s0>600){const m=Math.floor((s0+S0)/2),A=(a,b)=>{const hs=[];for(let k=a;k<b;k++)if(h[k]>0)hs.push(h[k]);return[(d[b]-d[a])/(b-a),mean(hs)]},x=A(s0,m),y=A(m,S0);if(x[1]>0&&y[1]>0){o.h1=Math.round(x[1]);o.h2=Math.round(y[1]);o.dr=+(((x[0]/x[1])/(y[0]/y[1])-1)*100).toFixed(1)}}
+  if(T.cd){const c=T.cd.filter(v=>v>0);if(c.length>30){o.cm=Math.round(mean(c));o.cs=+(sd(c)/mean(c)*100).toFixed(1)}}
+  return o;
+}
+function trackStats(T){
+  const n=T.t.length,o={},hb={};
+  for(let i=1;i<n;i++){const d=T.t[i]-T.t[i-1];if(d>0&&T.hr[i]>0){const b=Math.floor(T.hr[i]/5)*5;hb[b]=(hb[b]||0)+d}}
+  o.hb=Object.entries(hb).flatMap(([b,sc])=>[+b,Math.round(sc)]);
+  try{o.pf=profile(T)}catch(e){o.pf=null}
+  o.pb=[1000,5000,10000].map(m=>{const w=Math.round(m/T.s);if(n<=w)return 0;let best=1e9;for(let i=0;i+w<n;i++){const d=T.t[i+w]-T.t[i];if(d<best)best=d}return Math.round(best)});
+  if(T.el){const w=Math.max(1,Math.round(100/T.s)),sm=T.el.map((_,i)=>{let a=0,c=0;for(let j=Math.max(0,i-w);j<=Math.min(n-1,i+w);j++){a+=T.el[j];c++}return a/c});let up=0,dn=0,ref=sm[0];for(let i=1;i<n;i++){if(sm[i]>ref+2){up+=sm[i]-ref;ref=sm[i]}else if(sm[i]<ref-2){dn+=ref-sm[i];ref=sm[i]}}o.up=Math.round(up);o.dn=Math.round(dn)}
+  return o;
+}
+function renderPat(){
+  const el=$('#stPat');if(!el)return;const rs=sorted(),eff=r=>r.hr>0?(r.km/(r.sec/3600))*100/r.hr:0,avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+  const n=rs.filter(r=>r.sl||r.en||r.tp!=null).length;
+  if(n<6){el.innerHTML='<p class="empty">Vul na je runs bij "Hoe ging het?" je slaap, energie en de temperatuur in. Na ongeveer 6 runs met notities zie je hier patronen, bijvoorbeeld of je na een korte nacht minder goed loopt.</p>';return}
+  const L=[],cmp=(lo,hi,txt)=>{const a=rs.filter(lo),b=rs.filter(hi);if(a.length<2||b.length<2)return;
+    const fa=avg(a.map(r=>r.fe).filter(Boolean)),fb=avg(b.map(r=>r.fe).filter(Boolean)),ea=avg(a.map(eff).filter(Boolean)),eb=avg(b.map(eff).filter(Boolean));
+    const p=[];if(fa&&fb&&Math.abs(fa-fb)>=1)p.push('je gaf je runs gemiddeld een '+nf(fa,1)+' tegen een '+nf(fb,1));
+    if(ea&&eb&&Math.abs(ea/eb-1)>=.03)p.push('je was '+nf(Math.abs(ea/eb-1)*100,0)+'% '+(ea<eb?'minder':'meer')+' efficiënt (snelheid per hartslag)');
+    if(p.length)L.push(txt+': '+p.join(' en ')+'.')};
+  cmp(r=>r.sl&&r.sl<=2,r=>r.sl>=4,'Na een slechte nacht (2 of lager) tegenover een goede (4 of hoger)');
+  cmp(r=>r.en&&r.en<=2,r=>r.en>=4,'Met weinig energie tegenover veel energie');
+  cmp(r=>r.tp!=null&&r.tp>=20,r=>r.tp!=null&&r.tp<=14,'Bij warm weer (20\u00b0C of meer) tegenover koel weer (14\u00b0C of minder)');
+  el.innerHTML=L.length?'<ul>'+L.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul><p style="color:var(--muted);font-size:13px">Gebaseerd op je eigen notities. Met meer runs worden de patronen betrouwbaarder.</p>':'<p class="empty">Nog geen duidelijk patroon in je notities. Houd het nog even bij.</p>';
+}
+function kcalStats(){
+  const el=$('#stLoad');if(!el||!(+S.gw>0)||!runs.length)return;
+  const sum=d=>runs.filter(r=>r.date>=dstr(new Date(Date.now()-d*DAY))).reduce((x,r)=>x+((kcalOf(r)||{}).k||0),0);
+  el.insertAdjacentHTML('beforeend',`<p style="margin:10px 0 0">Verbrande calorieën tijdens het hardlopen: <b>${sum(7).toLocaleString('nl-NL')} kcal</b> in de laatste 7 dagen en <b>${sum(28).toLocaleString('nl-NL')} kcal</b> in de laatste 28 dagen. Dit zijn schattingen.</p>`);
+}
+{const _rs=renderStats;renderStats=function(a){const x=_rs.apply(this,arguments);try{kcalStats()}catch(e){}try{renderPat()}catch(e){}return x}}
+async function enrichRuns(){
+  let ch=false;
+  for(const r of runs){
+    if(!r.trk||(r.hb&&r.pb&&(r.pf||r.nopf)&&(r.up!=null||r.noel)))continue;
+    const T=await getTrack(r.id);if(!T)continue;
+    const o=trackStats(T);r.hb=o.hb;r.pb=o.pb;if(o.pf)r.pf=o.pf;else r.nopf=1;if(o.up!=null){r.up=o.up;r.dn=o.dn}else r.noel=1;ch=true;
+  }
+  if(ch){save();render()}
+}
+function feelHtml(r){
+  const sh=S.shoes||[];
+  return `<div class="coach"><b>Hoe ging het?</b><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center"><select id="feSel" style="width:auto"><option value="">Gevoel</option>${[1,2,3,4,5,6,7,8,9,10].map(v=>`<option value="${v}"${r.fe==v?' selected':''}>${v}${v==1?' (heel slecht)':v==10?' (top)':''}</option>`).join('')}</select>${sh.length?`<select id="shSel" style="width:auto"><option value="">Geen schoen</option>${sh.map(x=>`<option value="${esc(x.id)}"${r.sh==x.id?' selected':''}>${esc(x.n)}</option>`).join('')}</select>`:''}<select id="slSel" style="width:auto" aria-label="Slaap"><option value="">Slaap</option>${[[1,'Slecht geslapen'],[2,'Matig'],[3,'Gewoon'],[4,'Goed'],[5,'Heel goed']].map(v=>`<option value="${v[0]}"${r.sl==v[0]?' selected':''}>${v[1]}</option>`).join('')}</select><select id="enSel" style="width:auto" aria-label="Energie"><option value="">Energie</option>${[[1,'Leeg'],[2,'Moe'],[3,'Gewoon'],[4,'Fit'],[5,'Heel fit']].map(v=>`<option value="${v[0]}"${r.en==v[0]?' selected':''}>${v[1]}</option>`).join('')}</select><input id="tpIn" type="number" inputmode="decimal" step="0.5" min="-30" max="45" placeholder="\u00b0C" aria-label="Temperatuur in graden" value="${r.tp!=null?r.tp:''}" style="width:84px"><input id="feNote" maxlength="200" placeholder="Notitie" value="${esc(r.nt||'')}" style="flex:1;min-width:120px"><button id="feSave" type="button">Opslaan</button></div><p id="feMsg" style="color:var(--accent);margin:6px 0 0"></p></div>`;
+}
+function zoneOf(h){const z=S.z;return h<z[1]?0:h<z[2]?1:h<z[3]?2:h<z[4]?3:4}
+function zoneTimes(r){
+  const o=[0,0,0,0,0];
+  if(r.hb&&r.hb.length){for(let i=0;i<r.hb.length;i+=2)o[zoneOf(r.hb[i]+2.5)]+=r.hb[i+1]}
+  else if(r.sp&&r.hs&&r.sp.length&&r.sp.length==r.hs.length){const rem=r.km-Math.floor(r.km),full=rem>=.1?r.sp.length-1:r.sp.length;r.sp.forEach((q,i)=>{const t=i<full?q:q*rem;if(r.hs[i])o[zoneOf(r.hs[i])]+=t})}
+  else if(r.hr)o[zoneOf(r.hr)]+=r.sec;
+  return o;
+}
+let ZD=null;
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('[data-zw]');if(!t||!ZD)return;
+  const i=+t.dataset.zw,zk=t.dataset.zk!==undefined?+t.dataset.zk:null,el=$('#zInfo');if(!el)return;
+  const ws=ZD.wk[i],list=ZD.rs.filter(r=>MON(dt(r.date)).getTime()==ws).map(r=>({r,z:zoneTimes(r)}));
+  const m=s=>Math.round(s/60),WD=['zo','ma','di','wo','do','vr','za'];
+  const tot=ZD.Z[i];
+  let h=`<b>Week van ${new Date(ws).toLocaleDateString('nl-NL',{day:'numeric',month:'long'})}</b>${zk!==null?` · <span style="color:var(--ink)"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${ZCOL[zk]};margin-right:4px"></i>zone ${zk+1}: ${m(tot[zk])} min in totaal</span>`:''}`;
+  if(!list.length)h+='<p style="margin:6px 0;color:var(--muted)">Geen runs in deze week.</p>';
+  else{
+    if(zk!==null)list.sort((a,b)=>b.z[zk]-a.z[zk]);else list.sort((a,b)=>a.r.date<b.r.date?-1:1);
+    h+=list.map(({r,z})=>{const zz=z.map((v,k)=>v>=30?`<span style="color:${ZCOL[k]}">Z${k+1} ${m(v)}</span>`:'').filter(Boolean).join(' · ');
+      return `<div data-open="${esc(r.id)}" role="button" tabindex="0" style="cursor:pointer;padding:8px 0;border-top:1px solid var(--line)${zk!==null&&z[zk]<30?';opacity:.5':''}"><b>${WD[dt(r.date).getDay()]} ${dt(r.date).toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}</b> · ${nf(r.km,1)} km${r.planText?' · '+esc(r.planText.split(':')[0]):''}${zk!==null?`<br><span style="color:${ZCOL[zk]};font-weight:700">${m(z[zk])} min in zone ${zk+1}</span>`:''}<br><small style="color:var(--muted)">${zz||'Geen hartslagdata'} min</small></div>`}).join('');
+    h+='<p style="color:var(--muted);font-size:13px;margin:6px 0 0">Tik op een run voor de details.</p>';
+  }
+  el.innerHTML=h;
+});
+function weekKeys(n){const a=[],m=MON(new Date()).getTime();for(let i=n-1;i>=0;i--)a.push(m-i*7*DAY);return a}
+function renderStats(rs){
+  if(!$('#stZone'))return;
+  if(!rs.length){['#stZone','#stLoad','#stPr','#stCal'].forEach(i=>$(i).innerHTML='<p class="empty">Zodra je runs hebt opgeslagen, zie je hier je statistieken.</p>');renderShoes(rs);return}
+  // zones per week
+  const wk=weekKeys(12),Z=wk.map(()=>[0,0,0,0,0]);
+  rs.forEach(r=>{const i=wk.indexOf(MON(dt(r.date)).getTime());if(i>=0)zoneTimes(r).forEach((v,k)=>Z[i][k]+=v)});
+  const mx=Math.max(60,...Z.map(a=>a.reduce((x,y)=>x+y,0))),W=600,H=190,L=30,bw=(W-L-6)/12;
+  let sv=`<svg viewBox="0 0 ${W} ${H+22}" role="img" aria-label="Tijd per hartslagzone per week">`;
+  ZD={wk,Z,rs};Z.forEach((a,i)=>{let y=H;sv+=`<rect data-zw="${i}" x="${L+i*bw}" y="0" width="${bw}" height="${H}" fill="transparent" style="cursor:pointer"/>`;a.forEach((v,k)=>{const h=v/mx*(H-8);y-=h;if(h>0)sv+=`<rect data-zw="${i}" data-zk="${k}" x="${L+i*bw+3}" y="${y}" width="${bw-6}" height="${h}" fill="${ZCOL[k]}" style="cursor:pointer"/>`});if(i%3==0)sv+=`<text pointer-events="none" x="${L+i*bw+3}" y="${H+16}">${new Date(wk[i]).toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}</text>`});
+  for(let g=0;g<=2;g++){const v=mx*g/2/60,y=H-g/2*(H-8);sv+=`<text x="${L-4}" y="${y+4}" text-anchor="end">${Math.round(v)}</text>`}
+  sv+='</svg>';
+  const last=Z.slice(-4).reduce((a,b)=>a.map((v,i)=>v+b[i]),[0,0,0,0,0]),zt=last.reduce((x,y)=>x+y,0)||1,easy=(last[0]+last[1])/zt;
+  $('#stZone').innerHTML=`<div class="chart" style="padding:10px">${sv}<div class="leg">${[0,1,2,3,4].map(k=>`<span><i style="background:${ZCOL[k]}"></i>Zone ${k+1} ${Math.round(last[k]/zt*100)}%</span>`).join('')}</div><p style="color:var(--muted);font-size:13px;margin:8px 0 0">Minuten per week. De percentages zijn van de laatste 4 weken. Rustig (zone 1 en 2): ${Math.round(easy*100)}%. Tik op een balk of een kleur om te zien welke runs erin zitten. Een richtlijn is ongeveer 80% rustig en 20% pittig.${easy<.6?' Je zit nu vrij veel in de pittige zones: neem meer rustige runs.':''}</p><div id="zInfo" role="status" style="margin-top:8px"></div></div>`;
+  // load and form
+  const L0={};rs.forEach(r=>{L0[r.date]=(L0[r.date]||0)+zoneTimes(r).reduce((a,t,i)=>a+t/60*(i+1),0)});
+  const d0=dt(rs[0].date).getTime(),today=dt(dstr(new Date())).getTime();let atl=0,ctl=0;const A=[],C=[];
+  for(let t=d0;t<=today;t+=DAY){const l=L0[dstr(new Date(t))]||0;atl+=(l-atl)/7;ctl+=(l-ctl)/42;A.push(atl);C.push(ctl)}
+  const nn=Math.min(84,A.length),a2=A.slice(-nn),c2=C.slice(-nn),m2=Math.max(1,...a2,...c2),form=c2[c2.length-1]-a2[a2.length-1];
+  const X=i=>34+i/Math.max(1,nn-1)*(600-34-8),Y=v=>12+(1-v/m2)*150,pl=(a,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" points="${a.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/>`;
+  const ls=`<svg viewBox="0 0 600 180" role="img" aria-label="Fitheid en vermoeidheid">${[0,1,2].map(g=>`<line x1="34" x2="592" y1="${Y(m2*g/2)}" y2="${Y(m2*g/2)}" stroke="var(--line)"/><text x="30" y="${Y(m2*g/2)+4}" text-anchor="end">${Math.round(m2*g/2)}</text>`).join('')}${pl(c2,'var(--accent)')}${pl(a2,'#F97316')}</svg>`;
+  const ratio=c2[c2.length-1]>5?a2[a2.length-1]/c2[c2.length-1]:0;
+  $('#stLoad').innerHTML=`<div class="chart" style="padding:10px"><div style="display:flex;gap:18px;flex-wrap:wrap"><div><small style="color:var(--muted)">Fitheid (6 weken)</small><br><b style="font-size:22px;color:var(--accent)">${Math.round(c2[c2.length-1])}</b></div><div><small style="color:var(--muted)">Vermoeidheid (1 week)</small><br><b style="font-size:22px;color:#F97316">${Math.round(a2[a2.length-1])}</b></div><div><small style="color:var(--muted)">Vorm</small><br><b style="font-size:22px">${form>=0?'+':'\u2212'}${Math.round(Math.abs(form))}</b> <small>${form>5?'fris':form>-10?'normaal':'vermoeid'}</small></div></div>${ls}<p style="color:var(--muted);font-size:13px;margin:4px 0 0">Belasting = minuten per zone, vermenigvuldigd met het zonenummer. Blauw is je fitheid over 6 weken, oranje je vermoeidheid van de laatste week. Vorm is fitheid min vermoeidheid.${ratio>1.5?' <b style="color:#D97706">Je belasting stijgt snel ten opzichte van je basis. Pas op voor blessures en neem rust.</b>':''}</p></div>`;
+  // records
+  const best=(f,mnv=false)=>{let b=null;rs.forEach(r=>{const v=f(r);if(v&&(b==null||v.v<b.v))b={v:v.v,d:r.date}});return b};
+  const fk=best(r=>{const v=bestT(r,1);return v?{v}:null});
+  const k5=best(r=>{const v=bestT(r,5);return v?{v}:null}),k10=best(r=>{const v=bestT(r,10);return v?{v}:null});
+  const lg=rs.reduce((a,r)=>!a||r.km>a.km?r:a,null),wm={};rs.forEach(r=>{const k=MON(dt(r.date)).getTime();wm[k]=(wm[k]||0)+r.km});
+  const bw2=Object.entries(wm).sort((a,b)=>b[1]-a[1])[0],fr=best(r=>r.km>=3?{v:r.sec/r.km}:null),up=rs.reduce((a,r)=>r.up!=null&&(!a||r.up>a.up)?r:a,null);
+  const dd=d=>new Date(dt(d)).toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'});
+  const row=(l,v,d,x)=>`<li><div><b>${l}</b><br><small>${d}</small>${x?'<br><small>'+x+'</small>':''}</div><span style="font-weight:700;font-size:18px">${MED[0]} ${v}</span></li>`;
+  $('#stPr').innerHTML='<ul>'+[fk?row('Snelste kilometer',fPace(fk.v)+' min',dd(fk.d),topLine(0)):'',k5?row('Snelste 5 km',fTime(k5.v),dd(k5.d),topLine(1)):'',k10?row('Snelste 10 km',fTime(k10.v),dd(k10.d),topLine(2)):'',fr?row('Snelste gemiddelde tempo (vanaf 3 km)',fPace(fr.v)+' /km',dd(fr.d),topLine(3)):'',row('Langste run',nf(lg.km,2)+' km',dd(lg.date),topLine(4)),bw2?row('Beste week',nf(bw2[1],1)+' km',new Date(+bw2[0]).toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'})):'',up?row('Meeste hoogtemeters',up.up+' m',dd(up.date)):''].join('')+'</ul><p style="color:var(--muted);font-size:13px">Goud, zilver en brons gaan naar je drie snelste (of langste) runs per onderdeel, vanaf vier runs. De snelste kilometer, 5 km en 10 km komen uit je routebestanden of kilometertijden. Heb ik die niet, dan gebruik ik het gemiddelde tempo van de hele run (je snelste stuk kan dan nog sneller zijn geweest). Hoogtemeters komen uit routebestanden.</p>';
+  // calendar, streak, badges
+  const days=7*12,start=MON(new Date()).getTime()-(12-1)*7*DAY,byDay={};rs.forEach(r=>byDay[r.date]=(byDay[r.date]||0)+r.km);
+  const WD=['Ma','Di','Wo','Do','Vr','Za','Zo'],todayS=dstr(new Date());let cal='<div class="cal2"><span></span>';
+  for(let c=0;c<12;c++){const d=new Date(start+c*7*DAY);cal+=`<small class="ch">${d.getDate()}/${d.getMonth()+1}</small>`}
+  for(let r=0;r<7;r++){cal+=`<small class="rl">${WD[r]}</small>`;for(let c=0;c<12;c++){const t=start+(c*7+r)*DAY,d=new Date(t),k=dstr(d),v=byDay[k]||0,fut=t>Date.now()+DAY/2;
+    cal+=`<button type="button" class="cd${v?' on':''}${k==todayS?' td':''}" data-cd="${k}" data-km="${v}" style="${v?'background:var(--accent);opacity:'+(v<5?.5:v<8?.7:v<12?.85:1):fut?'opacity:.4':''}" aria-label="${d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'})}${v?', '+nf(v,1)+' km':''}">${d.getDate()}</button>`}}
+  cal+='</div><p id="calInfo" role="status" style="margin:8px 0 0;font-size:14px;min-height:1.4em">Tik op een dag voor de datum en je kilometers.</p>';
+  const wset=new Set(rs.map(r=>MON(dt(r.date)).getTime())),cw=MON(new Date()).getTime();
+  let st=0,t=wset.has(cw)?cw:cw-7*DAY;while(wset.has(t)){st++;t-=7*DAY}
+  const ws=[...wset].sort((a,b)=>a-b);let bs=0,run=0,prv=null;ws.forEach(w=>{run=prv!=null&&w-prv<=7*DAY+DAY?run+1:1;bs=Math.max(bs,run);prv=w});
+  const tot=rs.reduce((a,r)=>a+r.km,0),mxk=Math.max(...rs.map(r=>r.km));
+  const B=[['Eerste run',rs.length>=1],['10 runs',rs.length>=10],['25 runs',rs.length>=25],['50 km totaal',tot>=50],['100 km totaal',tot>=100],['250 km totaal',tot>=250],['500 km totaal',tot>=500],['Eerste 10 km',mxk>=10],['Je doelafstand gelopen',mxk>=GK],['4 weken op rij',bs>=4],['12 weken op rij',bs>=12],['Kilometer onder 5:00',!!fk&&fk.v<300],['5 km onder 25:00',!!k5&&k5.v<1500]];
+  $('#stCal').innerHTML=`<div class="chart" style="padding:12px">${cal}<p style="color:var(--muted);font-size:13px;margin:8px 0 0">Laatste 12 weken, per week een kolom met de maandag erboven. De cijfers zijn de dagen van de maand. Donkerder is meer kilometers.</p><p style="margin:8px 0 0"><b>${st}</b> ${st==1?'week':'weken'} op rij gelopen · beste reeks <b>${bs}</b> · totaal <b>${nf(tot,1)}</b> km in <b>${rs.length}</b> runs</p><div class="bg">${B.map(b=>`<span class="${b[1]?'on':''}">${b[1]?'\u2713 ':''}${b[0]}</span>`).join('')}</div></div>`;
+  renderShoes(rs);
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.cd');if(!b)return;const k=b.dataset.cd,km=+b.dataset.km,d=dt(k),el=$('#calInfo');if(!el)return;
+  const rr=runs.filter(r=>r.date==k);el.textContent=d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+': '+(km?nf(km,1)+' km'+(rr.length?' ('+rr.map(r=>fPace(r.sec/r.km)+' /km').join(', ')+')':''):'geen run')+'.'});
+function renderShoes(rs){
+  const L=S.shoes||[],el=$('#stShoes');if(!el)return;
+  el.innerHTML=L.length?L.map(x=>{const km=(x.km0||0)+rs.filter(r=>r.sh==x.id).reduce((a,r)=>a+r.km,0),f=Math.min(1,km/x.max);return `<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.n)}${x.def?' (standaard)':''}</b><span>${Math.round(km)} / ${x.max} km</span></div><div class="rb" style="margin:4px 0"><i style="width:${f*100}%${f>=.9?';background:#D97706':''}"></i></div>${f>=1?'<small style="color:#D97706">Tijd om te vervangen.</small>':f>=.9?'<small style="color:#D97706">Bijna aan vervanging toe.</small>':''}<div style="margin-top:4px">${x.def?'':`<button class="ghost" style="padding:4px 10px;font-size:13px" data-shd="${esc(x.id)}">Maak standaard</button> `}<button class="ghost" style="padding:4px 10px;font-size:13px" data-shx="${esc(x.id)}">Verwijder</button></div></div>`}).join('')+(defShoe()&&rs.some(r=>!r.sh)?'<button class="ghost" id="shAll" style="margin-top:6px">Koppel runs zonder schoen aan de standaardschoen</button>':''):'<p class="empty">Nog geen schoenen. Voeg je schoenen toe om hun kilometers bij te houden.</p>';
+}
+$('#shf').addEventListener('submit',e=>{
+  e.preventDefault();const n=$('#shN').value.trim();if(!n){$('#shMsg').textContent='Geef de schoen een naam.';return}
+  const k0=parseNum($('#shK').value)||0,mx=parseNum($('#shM').value)||700;
+  S.shoes=(S.shoes||[]).concat([{id:'s'+Date.now(),n:n.slice(0,40),km0:k0,max:mx,def:!(S.shoes||[]).length}]);
+  persist();render();$('#shN').value='';$('#shK').value='';$('#shM').value='';$('#shMsg').textContent='Schoen toegevoegd.';
+});
+$('#stShoes').addEventListener('click',e=>{
+  const d=e.target.dataset.shd,x=e.target.dataset.shx;
+  if(e.target.id=='shAll'){const sd=defShoe();runs.forEach(r=>{if(!r.sh)r.sh=sd});save();render();return}
+  if(!d&&!x)return;
+  S.shoes=(S.shoes||[]).filter(q=>q.id!=x).map(q=>({...q,def:d?q.id==d:q.def}));
+  if(S.shoes.length&&!S.shoes.some(q=>q.def))S.shoes[0].def=true;
+  persist();render();
+});
+function ranksHtml(rows,ps){
+  if(!rows.length)return '';
+  const nm=r=>esc((ps[r.uid]&&ps[r.uid].name)||'Iemand')+(r.uid==ME?' (jij)':'');
+  const blk=(key,lab)=>{const L=[...rows].sort((a,b)=>(b[key]||0)-(a[key]||0)),m=Math.max(1,...L.map(r=>r[key]||0));return `<h2 style="margin-top:16px">${lab}</h2>`+L.map((r,i)=>`<div class="rk"><span>${i+1}. ${nm(r)}</span><div class="rb"><i style="width:${(r[key]||0)/m*100}%"></i></div><b>${nf(r[key]||0,1)}</b></div>`).join('')};
+  const tot=rows.reduce((a,r)=>a+(r.mo||0),0),goal=50*rows.length;
+  return blk('wk','Ranglijst deze week (km)')+blk('mo','Ranglijst deze maand (km)')+`<h2 style="margin-top:16px">Groepsdoel deze maand</h2><div class="rb"><i style="width:${Math.min(100,tot/goal*100)}%"></i></div><p style="margin:4px 0 0">${nf(tot,1)} van ${goal} km (50 km per persoon)</p>`;
+}
+function fitChart(el,pts,need){
+  const W=600,H=200,L=40,R=12,T0=14,B=26,x0=dt(pts[0].date).getTime(),x1=Math.max(dt(S.gd).getTime(),dt(pts[pts.length-1].date).getTime()+DAY);
+  const ys=pts.map(p=>p.y).concat([need]),lo=Math.floor(Math.min(...ys)-1),hi=Math.ceil(Math.max(...ys)+1);
+  const X=t=>L+(t-x0)/(x1-x0)*(W-L-R),Y=v=>T0+(1-(v-lo)/(hi-lo))*(H-T0-B);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Conditie en pad naar je doel">`;
+  for(let i=0;i<4;i++){const v=lo+(hi-lo)*i/3;s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${nf(v,0)}</text>`}
+  const lp=pts[pts.length-1],gx=X(dt(S.gd).getTime());
+  s+=`<polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p=>X(dt(p.date).getTime()).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ')}"/><line x1="${X(dt(lp.date).getTime())}" y1="${Y(lp.y)}" x2="${gx}" y2="${Y(need)}" stroke="var(--goal)" stroke-width="2" stroke-dasharray="6 4"/><circle cx="${gx}" cy="${Y(need)}" r="5" fill="var(--goal)"/><text x="${W-R}" y="${Y(need)-9}" text-anchor="end" style="fill:var(--goal)">doel ${nf(need,0)}</text>`;
+  const f=t=>new Date(t).toLocaleDateString('nl-NL',{day:'numeric',month:'short'});
+  s+=`<text x="${L}" y="${H-6}">${f(x0)}</text><text x="${W-R}" y="${H-6}" text-anchor="end">${f(x1)}</text></svg>`;
+  el.innerHTML=s;
+}
+const TC={};
+async function putTrack(id,T){
+  while(JSON.stringify(T).length>230000){const f=a=>a.filter((_,i)=>i%2==0);T={s:T.s*2,la:f(T.la),lo:f(T.lo),hr:f(T.hr),cd:T.cd?f(T.cd):undefined,el:T.el?f(T.el):undefined,t:f(T.t)}}
+  TC[id]=T;try{localStorage.setItem('trk_'+id,JSON.stringify(T))}catch(e){}
+  if(DBH&&ME){try{await DBH.doc('data/users/'+ME+'/t_'+id).set(T)}catch(e){}}
+}
+async function getTrack(id){
+  if(TC[id])return TC[id];
+  try{const v=localStorage.getItem('trk_'+id);if(v)return TC[id]=JSON.parse(v)}catch(e){}
+  if(DBH&&ME){try{const sn=await DBH.doc('data/users/'+ME+'/t_'+id).get();if(sn.exists){TC[id]=cl(sn.data());return TC[id]}}catch(e){}}
+  return null;
+}
+function buildTrack(P){
+  const R=6371008.8,rad=Math.PI/180;
+  const hav=(a,b)=>{const dp=(b.la-a.la)*rad,dl=(b.lo-a.lo)*rad,h=Math.sin(dp/2)**2+Math.cos(a.la*rad)*Math.cos(b.la*rad)*Math.sin(dl/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+  const c=[0],m=[0];let hw=0,hs=0;
+  for(let i=1;i<P.length;i++){
+    const d=hav(P[i-1],P[i]),dtm=P[i].t-P[i-1].t,pause=dtm>20&&d/dtm<.5;
+    c.push(c[i-1]+d);m.push(m[i-1]+(pause?0:dtm));
+    if(!pause&&P[i].hr>0){hw+=dtm*P[i].hr;hs+=dtm}
+  }
+  const D=c[c.length-1],n=Math.floor(D/10)+1,T={s:10,la:[],lo:[],hr:[],cd:[],el:[],t:[]};
+  let j=0;
+  for(let k=0;k<n;k++){
+    const x=k*10;while(j<P.length-2&&c[j+1]<x)j++;
+    const sp=c[j+1]-c[j],f=sp>0?Math.min(1,Math.max(0,(x-c[j])/sp)):0,L=(a,b)=>a+(b-a)*f;
+    T.la.push(+L(P[j].la,P[j+1].la).toFixed(6));T.lo.push(+L(P[j].lo,P[j+1].lo).toFixed(6));
+    T.hr.push(Math.round(L(P[j].hr,P[j+1].hr)));T.cd.push(Math.round(L(P[j].cad||0,P[j+1].cad||0)));T.el.push(+L(P[j].el||0,P[j+1].el||0).toFixed(1));T.t.push(+L(m[j],m[j+1]).toFixed(1));
+  }
+  if(!T.cd.some(v=>v>0))delete T.cd;
+  if(T.el.every(v=>v===0))delete T.el;
+  const spl=[],hsl=[],avg=(a,b)=>{let q=0,z=0;for(let i=a;i<=b;i++)if(T.hr[i]>0){q+=T.hr[i];z++}return z?Math.round(q/z):0};
+  const full=Math.floor(D/1000);
+  for(let k=1;k<=full;k++){spl.push(Math.round(T.t[k*100]-T.t[(k-1)*100]));hsl.push(avg((k-1)*100,k*100))}
+  if(D-full*1000>=100){const i0=full*100,i1=n-1;spl.push(Math.round((T.t[i1]-T.t[i0])/((i1-i0)*10/1000)));hsl.push(avg(i0,i1))}
+  return{date:dstr(new Date(P[0].t*1000)),km:Math.round(D/10)/100,sec:Math.round(m[m.length-1]),hr:hs?Math.round(hw/hs):0,sp:spl,hs:hsl,tl:new Date(P[0].t*1000).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}),T,...trackStats(T)};
+}
+function parseGPX(txt){
+  const doc=new DOMParser().parseFromString(txt,'application/xml'),P=[];
+  [...doc.getElementsByTagName('trkpt')].forEach(e=>{
+    const t=e.getElementsByTagName('time')[0];if(!t)return;
+    const h=[...e.getElementsByTagName('*')].find(x=>x.localName=='hr'),cd0=[...e.getElementsByTagName('*')].find(x=>x.localName=='cad'),el0=e.getElementsByTagName('ele')[0];
+    P.push({la:+e.getAttribute('lat'),lo:+e.getAttribute('lon'),t:Date.parse(t.textContent)/1000,hr:h?+h.textContent:0,cad:cd0?+cd0.textContent:0,el:el0?+el0.textContent:0});
+  });
+  if(P.length<10)throw new Error('geen punten');
+  return buildTrack(P);
+}
+function buildIndoor(Q){
+  Q=Q.slice().sort((a,b)=>a.t-b.t);const d0=Q[0].d,c=Q.map(q=>q.d-d0),m=[0];let hw=0,hs=0;
+  for(let i=1;i<Q.length;i++){const dt2=Q[i].t-Q[i-1].t,dd=c[i]-c[i-1],pause=dt2>20&&dd/dt2<.5;m.push(m[i-1]+(pause?0:dt2));if(!pause&&Q[i].hr>0){hw+=dt2*Q[i].hr;hs+=dt2}}
+  const D=c[c.length-1];if(!(D>=500))throw new Error('te weinig afstand');
+  const at=x=>{let j=0;while(j<c.length-2&&c[j+1]<x)j++;const sp=c[j+1]-c[j],f=sp>0?Math.min(1,Math.max(0,(x-c[j])/sp)):0;return{t:m[j]+(m[j+1]-m[j])*f,i:j}};
+  const spl=[],hsl=[],full=Math.floor(D/1000),avgH=(a,b)=>{let q=0,z=0;for(let i=0;i<Q.length;i++)if(c[i]>=a&&c[i]<=b&&Q[i].hr>0){q+=Q[i].hr;z++}return z?Math.round(q/z):0};
+  for(let k=1;k<=full;k++){spl.push(Math.round(at(k*1000).t-at((k-1)*1000).t));hsl.push(avgH((k-1)*1000,k*1000))}
+  if(D-full*1000>=100){spl.push(Math.round((m[m.length-1]-at(full*1000).t)/((D-full*1000)/1000)));hsl.push(avgH(full*1000,D))}
+  const hb={};for(let i=1;i<Q.length;i++){const w=m[i]-m[i-1];if(w>0&&Q[i].hr>0){const b=Math.floor(Q[i].hr/5)*5;hb[b]=(hb[b]||0)+w}}
+  return{date:dstr(new Date(Q[0].t*1000)),km:Math.round(D/10)/100,sec:Math.round(m[m.length-1]),hr:hs?Math.round(hw/hs):0,sp:spl,hs:hsl,tl:new Date(Q[0].t*1000).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}),T:null,hb:Object.entries(hb).flatMap(([b,sc])=>[+b,Math.round(sc)]),pb:[]};
+}
+function buildFromP(P){
+  if(P.length<10&&P.indoor&&P.indoor.length>=10)return buildIndoor(P.indoor);
+  if(P.length<10)throw new Error('te weinig meetpunten');return buildTrack(P)}
+function parseTCX(txt){
+  const doc=new DOMParser().parseFromString(txt,'application/xml'),act=doc.getElementsByTagName('Activity')[0],P=[];
+  if(act&&act.getAttribute('Sport')&&!/run|other|walk|hik/i.test(act.getAttribute('Sport')))throw new Error('geen hardloopactiviteit');
+  const ln=(e,n)=>[...e.getElementsByTagName('*')].find(x=>x.localName==n);
+  [...doc.getElementsByTagName('Trackpoint')].forEach(e=>{
+    const la=ln(e,'LatitudeDegrees'),lo=ln(e,'LongitudeDegrees'),t=ln(e,'Time');if(!la||!lo||!t)return;
+    const hb=ln(e,'HeartRateBpm'),hv=hb?ln(hb,'Value'):null,cd=ln(e,'RunCadence')||ln(e,'Cadence'),al=ln(e,'AltitudeMeters');
+    P.push({la:+la.textContent,lo:+lo.textContent,t:Date.parse(t.textContent)/1000,hr:hv?+hv.textContent:0,cad:cd?+cd.textContent:0,el:al?+al.textContent:0});
+  });
+  return P;
+}
+function parseFIT(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);
+  if(buf.byteLength<14||String.fromCharCode(u8[8],u8[9],u8[10],u8[11])!=='.FIT')throw new Error('geen geldig FIT-bestand');
+  const hs=dv.getUint8(0),end=Math.min(buf.byteLength,hs+dv.getUint32(4,true)),defs={},P=[],SZ={0:1,1:1,2:1,3:2,4:2,5:4,6:4,7:1,8:4,9:8,10:1,11:2,12:4,13:1};
+  let pos=hs,lastTs=0,sport=null;const Q=[];
+  function readData(d,cts){
+    let p=pos;const v={};
+    for(const [num,size,bt] of d.fields){
+      if(size===SZ[bt]){let x=null;
+        switch(bt){case 0:case 2:case 10:case 13:x=u8[p];break;case 1:x=dv.getInt8(p);break;case 3:x=dv.getInt16(p,d.le);break;case 4:case 11:x=dv.getUint16(p,d.le);break;case 5:x=dv.getInt32(p,d.le);break;case 6:case 12:x=dv.getUint32(p,d.le);break}
+        v[num]=x}
+      p+=size;
+    }
+    p+=d.dsum;
+    if(d.gn===20){
+      const t=cts!=null?cts:(v[253]!=null&&v[253]!==0xFFFFFFFF?v[253]:null);
+      if(t!=null)lastTs=t;
+      const la=v[0],lo=v[1];
+      if(t!=null&&v[5]!=null&&v[5]!==0xFFFFFFFF&&(la==null||la===0x7FFFFFFF))Q.push({t:t+631065600,d:v[5]/100,hr:v[3]&&v[3]!==255?v[3]:0});
+      if(t!=null&&la!=null&&lo!=null&&la!==0x7FFFFFFF&&lo!==0x7FFFFFFF){
+        const alt=v[78]!=null&&v[78]!==0xFFFFFFFF?v[78]/5-500:(v[2]!=null&&v[2]!==0xFFFF?v[2]/5-500:0);
+        P.push({la:la*(180/2147483648),lo:lo*(180/2147483648),t:t+631065600,hr:v[3]&&v[3]!==255?v[3]:0,cad:v[4]&&v[4]!==255?v[4]:0,el:alt});
+      }
+    }
+    if(d.gn===18&&v[5]!=null)sport=v[5];
+    return p;
+  }
+  while(pos<end){
+    const h=u8[pos++];
+    if(h&0x80){const d=defs[(h>>5)&3];if(!d)throw new Error('onbekende FIT-opbouw');const off=h&0x1f;let ts=(lastTs&~0x1f)+off;if(off<(lastTs&0x1f))ts+=0x20;pos=readData(d,ts)}
+    else if(h&0x40){
+      const lt=h&0x0f,dev=h&0x20;pos++;const le=u8[pos++]===0,gn=dv.getUint16(pos,le);pos+=2;const nf=u8[pos++],fields=[];
+      for(let i=0;i<nf;i++){fields.push([u8[pos],u8[pos+1],u8[pos+2]&0x1f]);pos+=3}
+      let dsum=0;if(dev){const nd=u8[pos++];for(let i=0;i<nd;i++){dsum+=u8[pos+1];pos+=3}}
+      defs[lt]={gn,le,fields,dsum};
+    }else{const d=defs[h&0x0f];if(!d)throw new Error('onbekende FIT-opbouw');pos=readData(d,null)}
+  }
+  if(sport!=null&&![0,1,10,11,17,254].includes(sport))throw new Error('geen hardloopactiviteit');
+  P.indoor=Q;
+  return P;
+}
+async function unzip(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let e=buf.byteLength-22;
+  while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('geen geldig ZIP-bestand');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out=[];
+  for(let i=0;i<n;i++){
+    const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lho=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u8.slice(p+46,p+46+nl));p+=46+nl+xl+cl;
+    const ds=lho+30+dv.getUint16(lho+26,true)+dv.getUint16(lho+28,true),raw=u8.slice(ds,ds+csz);
+    let data;
+    if(meth===0)data=raw.buffer;
+    else if(meth===8)data=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+    else continue;
+    out.push({name,data});
+  }
+  return out;
+}
+async function gunzip(buf){return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
+async function parseFile(f){
+  const out=[];
+  async function handle(name,buf){
+    const n=name.toLowerCase(),u8=new Uint8Array(buf),sig=String.fromCharCode(...u8.slice(0,4));
+    if(u8[0]===0x1f&&u8[1]===0x8b){await handle(name.replace(/\.gz$/i,''),await gunzip(buf));return}
+    if(sig==='PK\x03\x04'||sig==='PK\x05\x06'||n.endsWith('.zip')){for(const x of await unzip(buf))await handle(x.name,x.data);return}
+    if(buf.byteLength>=14&&String.fromCharCode(u8[8],u8[9],u8[10],u8[11])==='.FIT'){out.push(buildFromP(parseFIT(buf)));return}
+    const head=new TextDecoder().decode(u8.slice(0,2000));
+    if(n.endsWith('.tcx')||/<TrainingCenterDatabase/i.test(head)){out.push(buildFromP(parseTCX(new TextDecoder().decode(buf))));return}
+    if(n.endsWith('.gpx')||n.endsWith('.xml')||/<gpx/i.test(head)){out.push(parseGPX(new TextDecoder().decode(buf)));return}
+    if(n.endsWith('.fit'))throw new Error('geen geldig FIT-bestand');
+  }
+  await handle(f.name,await f.arrayBuffer());
+  if(!out.length)throw new Error('onbekend bestandstype');
+  return out;
+}
+$('#gpx').addEventListener('change',async e=>{
+  const files=[...e.target.files],msg=$('#gpxMsg');let n=0,u=0,bad=0,le='';const errs=[];
+  msg.textContent='Bestanden worden verwerkt\u2026';
+  for(const f of files){
+    try{
+      for(const g of await parseFile(f)){const dup=runs.find(r=>r.date==g.date&&Math.abs(r.km-g.km)<.3);
+      let r=dup;
+      if(dup){Object.assign(dup,{km:g.km,sec:g.sec,hr:g.hr,sp:g.sp,hs:g.hs,tl:g.tl});u++}
+      else{const o=PO.find(p=>p.date==g.date&&!runs.some(x=>x.plan==p.key));r={id:'g'+Date.now()+Math.random().toString(36).slice(2,6),date:g.date,km:g.km,sec:g.sec,hr:g.hr,plan:o?o.key:'',planText:o?o.text:'',sp:g.sp,hs:g.hs,tl:g.tl};runs.push(r);n++}
+      if(g.T){r.trk=1;if(g.T.cd)r.cd=1}r.hb=g.hb;r.pb=g.pb;if(g.pf){r.pf=g.pf;delete r.nopf}if(g.up!=null){r.up=g.up;r.dn=g.dn}if(!r.sh&&defShoe())r.sh=defShoe();if(g.T)await putTrack(r.id,g.T);}
+    }catch(err){bad++;errs.push(f.name+': '+(err&&err.message||'onbekende fout'))}
+  }
+  save();render();fillPlanSelect();e.target.value='';
+  msg.textContent=(n?n+' nieuwe run(s) toegevoegd. ':'')+(u?u+' bestaande run(s) bijgewerkt. ':'')+(bad?bad+' bestand(en) konden niet worden gelezen. '+errs.slice(0,3).join('; ')+'.':'');
+});
+function kmTable(r,hint){
+  if(!r.sp||!r.sp.length)return hint?'<p class="empty">Geen kilometertijden. Importeer het GPX-bestand van deze run voor alle gegevens.</p>':'';
+  return (hint?'<p style="color:var(--muted)">Voor de route en grafieken: importeer het GPX-bestand van deze run.</p>':'')+'<h2 style="margin-top:20px">Per kilometer</h2><table><tr><td>Km</td><td>Tempo</td><td>Hartslag</td></tr>'+r.sp.map((v,i)=>`<tr><td>${i+1}</td><td>${fPace(v)}</td><td>${r.hs&&r.hs[i]?r.hs[i]+' bpm':'\u2013'}</td></tr>`).join('')+'</table>';
+}
+function trackView(T){return `<div id="rd" style="position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0;font:700 20px/1.3 'Barlow Semi Condensed',sans-serif;min-height:44px"></div><h2>Route</h2><div class="chart" id="cR"></div><p id="mapMsg" style="color:var(--muted);font-size:13px;margin:4px 0 0"></p><h2 style="margin-top:20px">Hartslag</h2><div class="chart" id="cH"></div><h2 style="margin-top:20px">Tempo</h2><div class="chart" id="cP"></div>${T&&T.el?'<h2 style="margin-top:20px">Hoogte</h2><div class="chart" id="cE"></div>':''}${T&&T.cd&&Math.max(...T.cd)>0?'<h2 style="margin-top:20px">Cadans</h2><div class="chart" id="cC"></div>':''}<p style="color:var(--muted);font-size:14px">Sleep over een grafiek: je ziet de waarde per 10 meter en de stip loopt mee over de route. Noord is boven.</p>`}
+function chart(id,T,ys,o){
+  const W=600,H=190,L=46,R=10,T0=10,B=24,n=ys.length,X=i=>L+i/(n-1)*(W-L-R),Y=v=>{const f=(Math.min(o.hi,Math.max(o.lo,v))-o.lo)/(o.hi-o.lo);return T0+(o.inv?f:1-f)*(H-T0-B)};
+  let s=`<svg id="${id}" viewBox="0 0 ${W} ${H}" style="touch-action:pan-y;cursor:crosshair" role="img" aria-label="${o.label}">`;
+  (o.bands||[]).forEach((b,i)=>{if(b[1]>o.lo&&b[0]<o.hi){const y1=Y(b[1]),y2=Y(b[0]);s+=`<rect x="${L}" y="${Math.min(y1,y2)}" width="${W-L-R}" height="${Math.abs(y2-y1)}" fill="var(--accent)" opacity="${i%2?.05:.13}"/>`}});
+  for(let i=0;i<4;i++){const v=o.lo+(o.hi-o.lo)*i/3,y=Y(v);s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-6}" y="${y+4}" text-anchor="end">${o.fmt(v)}</text>`}
+  const km=(n-1)*T.s/1000;for(let k=1;k<=Math.floor(km);k++)s+=`<text x="${X(k*1000/T.s)}" y="${H-6}" text-anchor="middle">${k}</text>`;
+  s+=`<polyline fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" points="${ys.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}"/><line id="${id}L" x1="0" x2="0" y1="${T0}" y2="${H-B}" stroke="var(--ink)" stroke-width="1.5"/><circle id="${id}C" r="5" cx="0" cy="0" fill="var(--ink)"/></svg>`;
+  return{svg:s,X,Y};
+}
+function bindScrub(T,M){
+  const n=T.t.length,hr=T.hr,pace=[];
+  for(let i=0;i<n;i++){const a=Math.max(0,i-3),b=Math.min(n-1,i+3);pace.push(b>a?(T.t[b]-T.t[a])/((b-a)*T.s/1000):0)}
+  const q=(a,p)=>[...a].sort((x,y)=>x-y)[Math.floor(p*(a.length-1))];
+  const hv=hr.filter(v=>v>0),hlo=Math.floor((q(hv,.02)-4)/10)*10,hhi=Math.max(Math.ceil((q(hv,.99)+4)/10)*10,S.z[4]+2);
+  const pv=pace.filter(v=>v>120&&v<900),plo=Math.floor((q(pv,.05)-10)/10)*10,phi=Math.ceil((q(pv,.95)+10)/10)*10;
+  const bands=[0,1,2,3,4].map(i=>[S.z[i],S.z[i+1]]);
+  const H=chart('svH',T,hr,{lo:hlo,hi:hhi,fmt:v=>Math.round(v),bands,label:'Hartslag per 10 meter'});
+  const Pc=chart('svP',T,pace,{lo:plo,hi:phi,fmt:fPace,inv:true,label:'Tempo per 10 meter'});
+  $('#cH').innerHTML=H.svg;$('#cP').innerHTML=Pc.svg;
+  let Ec=null,elv=[];
+  if(T.el&&$('#cE')){elv=T.el.map((_,i)=>{let a=0,c=0;for(let j=Math.max(0,i-5);j<=Math.min(n-1,i+5);j++){a+=T.el[j];c++}return a/c});const elo=Math.floor(Math.min(...elv)-1),ehi=Math.max(elo+4,Math.ceil(Math.max(...elv)+1));Ec=chart('svE',T,elv,{lo:elo,hi:ehi,fmt:v=>Math.round(v)+' m',label:'Hoogte per 10 meter'});$('#cE').innerHTML=Ec.svg}
+  let cad=[],Cc=null;
+  if(T.cd&&Math.max(...T.cd)>0&&$('#cC')){const pos=T.cd.filter(v=>v>0),mul=q(pos,.5)<120?2:1;cad=T.cd.map((v,i)=>{let a=0,c=0;for(let j=Math.max(0,i-2);j<=Math.min(n-1,i+2);j++){a+=T.cd[j];c++}return Math.round(a/c*mul)});const cp=cad.filter(v=>v>0);Cc=chart('svC',T,cad,{lo:Math.floor((q(cp,.02)-6)/10)*10,hi:Math.ceil((q(cp,.99)+6)/10)*10,fmt:v=>Math.round(v),label:'Cadans per 10 meter'});$('#cC').innerHTML=Cc.svg}
+  const lat0=T.la.reduce((a,b)=>a+b,0)/n,kx=Math.cos(lat0*Math.PI/180),la1=Math.max(...T.la),lo0=Math.min(...T.lo);
+  const rx=T.lo.map(v=>(v-lo0)*kx*111320),ry=T.la.map(v=>(la1-v)*110540),w=Math.max(...rx)||1,h=Math.max(...ry)||1,sc=Math.min(540/w,400/h),pad=30;
+  const RX=M?(i=>M.x(T.lo[i]).toFixed(1)):(i=>(rx[i]*sc+pad).toFixed(1)),RY=M?(i=>M.y(T.la[i]).toFixed(1)):(i=>(ry[i]*sc+pad).toFixed(1)),VW=M?M.W:w*sc+2*pad,VH=M?M.H:h*sc+2*pad;
+  const c5=q(pv,.05),c95=Math.max(q(pv,.95),c5+1),segs=rx.map((_,i)=>i?`<line x1="${RX(i-1)}" y1="${RY(i-1)}" x2="${RX(i)}" y2="${RY(i)}" stroke="${spColor(1-(Math.min(c95,Math.max(c5,pace[i]))-c5)/(c95-c5))}" stroke-width="4" stroke-linecap="round"/>`:'').join('');
+  $('#cR').innerHTML=`<svg viewBox="0 0 ${VW.toFixed(0)} ${VH.toFixed(0)}" style="max-height:420px" role="img" aria-label="Route">${M?`<image href="data:${M.mime};base64,${M.data}" x="0" y="0" width="${M.W}" height="${M.H}" preserveAspectRatio="none"/>`:''}${segs}<circle cx="${RX(0)}" cy="${RY(0)}" r="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/><rect x="${RX(n-1)-6}" y="${RY(n-1)-6}" width="12" height="12" fill="var(--ink)"/><circle id="rdot" r="7" cx="${RX(0)}" cy="${RY(0)}" fill="var(--goal)" stroke="var(--ink)" stroke-width="2"/></svg>`+legend(c5,c95);
+  const set=i=>{
+    i=Math.max(0,Math.min(n-1,i));
+    [['svH',H,hr[i]],['svP',Pc,pace[i]]].concat(Cc?[['svC',Cc,cad[i]]]:[]).concat(Ec?[['svE',Ec,elv[i]]]:[]).forEach(([id,C,v])=>{const x=C.X(i);const l=$('#'+id+'L'),c=$('#'+id+'C');l.setAttribute('x1',x);l.setAttribute('x2',x);c.setAttribute('cx',x);c.setAttribute('cy',C.Y(v))});
+    $('#rdot').setAttribute('cx',RX(i));$('#rdot').setAttribute('cy',RY(i));
+    $('#rd').textContent=nf(i*T.s/1000,2)+' km \u00b7 '+(pace[i]>120&&pace[i]<900?fPace(pace[i])+' min/km':'stil')+' \u00b7 '+(hr[i]||'\u2013')+' bpm'+(Cc?' \u00b7 '+cad[i]+' spm':'')+' \u00b7 '+fTime(T.t[i]);
+  };
+  ['svH','svP','svC','svE'].forEach(id=>{
+    const el=$('#'+id);if(!el)return;const mv=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*600;set(Math.round((x-46)/(600-46-10)*(n-1)))};
+    el.addEventListener('pointerdown',e=>{try{el.setPointerCapture(e.pointerId)}catch(err){}mv(e)});
+    el.addEventListener('pointermove',mv);
+  });
+  set(0);
+}
+let CURRUN=null;
+const wxf=lon=>(lon+180)/360,wyf=lat=>{const sn=Math.sin(lat*Math.PI/180);return .5-Math.log((1+sn)/(1-sn))/(4*Math.PI)};
+function mkM(c){const S=512*Math.pow(2,c.z),ox=wxf(c.clon),oy=wyf(c.clat);return{...c,x:lon=>(wxf(lon)-ox)*S+c.W/2,y:lat=>(wyf(lat)-oy)*S+c.H/2}}
+function loadTile(u){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';const t=setTimeout(()=>res(null),9000);im.onload=()=>{clearTimeout(t);res(im)};im.onerror=()=>{clearTimeout(t);res(null)};im.src=u})}
+async function mapImage(la,lo,W,H,hd){
+  const x0=wxf(Math.min(...lo)),x1=wxf(Math.max(...lo)),y0=wyf(Math.max(...la)),y1=wyf(Math.min(...la));
+  const dx=Math.max(x1-x0,1e-7),dy=Math.max(y1-y0,1e-7);
+  let z=Math.min(Math.log2(.82*W/(512*dx)),Math.log2(.82*H/(512*dy)));
+  z=Math.max(10,Math.min(17,Math.floor(z*100)/100));
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,clon=+(cx*360-180).toFixed(5),clat=+(((2*Math.atan(Math.exp(2*Math.PI*(.5-cy)))-Math.PI/2)*180)/Math.PI).toFixed(5);
+  const d=hd?2:1,Sw=512*Math.pow(2,z)*d,Zt=Math.max(1,Math.min(19,Math.round(Math.log2(Sw/256)))),N=Math.pow(2,Zt),ts=Sw/N;
+  const ox=wxf(clon),oy=wyf(clat),left=ox*Sw-W*d/2,top=oy*Sw-H*d/2;
+  const tx0=Math.floor(left/ts),tx1=Math.floor((left+W*d)/ts),ty0=Math.max(0,Math.floor(top/ts)),ty1=Math.min(N-1,Math.floor((top+H*d)/ts));
+  const jobs=[];
+  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){const wx=((tx%N)+N)%N;jobs.push(loadTile(`https://${'abcd'[(wx+ty)%4]}.basemaps.cartocdn.com/light_all/${Zt}/${wx}/${ty}.png`).then(im=>({im,x:tx*ts-left,y:ty*ts-top})))}
+  const got=await Promise.all(jobs);if(!got.some(g=>g.im))return null;
+  const cv=document.createElement('canvas');cv.width=Math.round(W*d);cv.height=Math.round(H*d);const c=cv.getContext('2d');
+  c.fillStyle='#e9e9e9';c.fillRect(0,0,cv.width,cv.height);
+  got.forEach(g=>{if(g.im)c.drawImage(g.im,g.x,g.y,ts+.6,ts+.6)});
+  const fs=10*d,tx='\u00A9 OpenStreetMap \u00A9 CARTO';c.font=fs+'px sans-serif';const tw=c.measureText(tx).width;
+  c.fillStyle='rgba(255,255,255,.75)';c.fillRect(cv.width-tw-8*d,cv.height-fs-6*d,tw+8*d,fs+6*d);c.fillStyle='#333';c.fillText(tx,cv.width-tw-4*d,cv.height-5*d);
+  let url;try{url=cv.toDataURL('image/jpeg',.82)}catch(e){return null}
+  return mkM({W,H,data:url.split(',')[1],mime:'image/jpeg',z,clat,clon});
+}
+async function getMap(T){
+  try{return await mapImage(T.la,T.lo,600,400,true)}catch(e){
+    const m=$('#mapMsg');if(m)m.textContent='';
+    return null;
+  }
+}
+const MC={},RD={};let MAPOFF=false,FMBUSY=false;
+function cacheGet(k){if(MC[k])return mkM(MC[k]);try{const v=localStorage.getItem('mi_'+k);if(v){MC[k]=JSON.parse(v);return mkM(MC[k])}}catch(e){}return null}
+function cachePut(k,M){
+  const c={W:M.W,H:M.H,data:M.data,mime:M.mime,z:M.z,clat:M.clat,clon:M.clon};MC[k]=c;
+  try{const idx=JSON.parse(localStorage.getItem('mi_idx')||'[]').filter(x=>x!=k);idx.push(k);while(idx.length>8){try{localStorage.removeItem('mi_'+idx.shift())}catch(e){}}localStorage.setItem('mi_idx',JSON.stringify(idx));localStorage.setItem('mi_'+k,JSON.stringify(c))}catch(e){}
+}
+async function feedMaps(){
+  if(MAPOFF||FMBUSY)return;FMBUSY=true;
+  try{
+    let n=0;
+    for(const el of [...document.querySelectorAll('#feed .rm')]){
+      const k=el.dataset.rk,d=RD[k];if(!d||!d.a||d.a.length<8||cacheGet(k))continue;
+      if(++n>6)break;
+      const la=[],lo=[];for(let i=0;i<d.a.length;i+=2){la.push(d.a[i]);lo.push(d.a[i+1])}
+      const M=await mapImage(la,lo,600,300,false);
+      if(!M){MAPOFF=true;break}
+      cachePut(k,M);
+      const e2=[...document.querySelectorAll('#feed .rm')].find(x=>x.dataset.rk==k);if(e2)e2.innerHTML=routeSvg(d.a,d.pc,M);
+    }
+  }catch(e){MAPOFF=true}
+  FMBUSY=false;
+}
+function mapLinks(T){
+  const n=T.la.length,pt=i=>T.la[i].toFixed(5)+','+T.lo[i].toFixed(5),W=[];
+  for(let k=1;k<=8;k++)W.push(pt(Math.round(k*(n-1)/9)));
+  const g='https://www.google.com/maps/dir/?api=1&travelmode=walking&origin='+pt(0)+'&destination='+pt(n-1)+'&waypoints='+encodeURIComponent(W.join('|'));
+  const o='https://www.openstreetmap.org/?mlat='+T.la[0].toFixed(5)+'&mlon='+T.lo[0].toFixed(5)+'#map=15/'+T.la[0].toFixed(5)+'/'+T.lo[0].toFixed(5);
+  return `<h2 style="margin-top:20px">Waar heb je gelopen?</h2><p style="color:var(--muted);margin:0 0 4px">De pagina kan geen kaartondergrond laden. Open de route in een kaart-app:</p><a class="lnk" href="${g}" target="_blank" rel="noopener noreferrer">Route in Google Maps</a><a class="lnk" href="${o}" target="_blank" rel="noopener noreferrer">Startpunt in OpenStreetMap</a><p style="color:var(--muted);font-size:13px">Google Maps tekent een route langs wegen en paden door 10 punten van je run, dus het is een benadering.</p>`;
+}
+async function openRun(id){
+  const r=runs.find(x=>x.id==id);if(!r)return;
+  $('#dvBox').innerHTML=`<button class="ghost" id="dvX">Sluiten</button><h2 style="margin-top:14px">${esc(dt(r.date).toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}${r.tl?' om '+esc(r.tl):''}</h2>${r.planText?'<p style="color:var(--muted);margin:0 0 8px">'+esc(r.planText)+'</p>':''}${recBadge(r.id)}<div class="stats"><div><b>${nf(r.km,2)}</b><span>km</span></div><div><b>${fTime(r.sec)}</b><span>tijd</span></div><div><b>${fPace(r.sec/r.km)}</b><span>min/km</span></div></div><div class="stats" style="margin-top:0"><div><b>${r.hr||'\u2013'}</b><span>gem. hartslag</span></div><div><b>${r.hs&&r.hs.length?Math.max(...r.hs):'\u2013'}</b><span>hoogste km-hartslag</span></div><div><b>${r.sp&&r.sp.length?fPace(Math.min(...r.sp)):'\u2013'}</b><span>snelste km</span></div>${(()=>{const c=kcalOf(r);return c?`<div><b>${c.k}</b><span>kcal (geschat)</span></div>`:''})()}</div><div id="dvBody"><p class="empty">Gegevens laden\u2026</p></div>`;
+  $('#dv').classList.remove('off');$('#dv').scrollTop=0;
+  $('#dvX').onclick=()=>$('#dv').classList.add('off');
+  let T=r.trk?await getTrack(id):null;if(T&&((r.cd&&!T.cd)||(r.up!=null&&!T.el))){delete TC[id];try{localStorage.removeItem('trk_'+id)}catch(e){}T=await getTrack(id)}
+  $('#dvBody').innerHTML=coachHtml(r)+feelHtml(r)+(T?trackView(T):'')+kmTable(r,!T);
+  $('#feSave').onclick=()=>{r.fe=+$('#feSel').value||0;r.sl=+$('#slSel').value||0;r.en=+$('#enSel').value||0;{const tv=$('#tpIn').value.trim();r.tp=tv===''?null:Math.max(-30,Math.min(45,parseFloat(tv.replace(',','.'))||0))}r.nt=$('#feNote').value.trim().slice(0,200);r.sh=$('#shSel')?$('#shSel').value:r.sh;save();render();$('#feMsg').textContent='Opgeslagen. Open de run opnieuw voor bijgewerkt advies.'};
+  if(T){bindScrub(T);if(r.up!=null&&$('#cE'))$('#cE').insertAdjacentHTML('afterend','<p style="color:var(--muted);margin:4px 0 0">Stijging ongeveer '+r.up+' m \u00b7 daling ongeveer '+r.dn+' m. Op vlak terrein is dit een ruwe schatting.</p>');$('#dvBody').insertAdjacentHTML('beforeend',mapLinks(T));CURRUN=id;getMap(T).then(M=>{if(M&&CURRUN==id&&!$('#dv').classList.contains('off'))bindScrub(T,M)})}
+}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-open]');if(el&&!e.target.closest('button'))openRun(el.dataset.open)});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')$('#dv').classList.add('off');else if(e.key=='Enter'&&e.target.dataset&&e.target.dataset.open)openRun(e.target.dataset.open)});
+let FEED={},REACT={},NAMES={},OPEN={},DRAFT={},fseq=0;
+function tfmt(ts){const d=new Date(ts),n=new Date(),hm=d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});return d.toDateString()==n.toDateString()?'vandaag '+hm:d.toLocaleDateString('nl-NL',{day:'numeric',month:'short'})+' '+hm}
+function pubGoals(){
+  const a=[];if(S.mainPub!==false)a.push({n:S.mainName||'Hoofddoel',km:S.gk,sec:S.gs,date:S.gd});
+  (S.more||[]).forEach(g=>{if(g.pub)a.push({n:g.n,km:g.km,sec:g.sec,date:g.date})});return a;
+}
+async function pubRoutes(){
+  if(S.share===false||S.route===false)return{rt:{},rp:{}};
+  const rt={},rp={};
+  for(const r of sorted().reverse().filter(r=>r.trk).slice(0,15)){
+    const T=await getTrack(r.id);if(!T)continue;
+    const n=T.la.length,step=Math.max(1,Math.round(50/T.s)),a=Math.ceil(300/T.s),b=n-1-a;
+    if(b-a<20)continue;
+    const arr=[],pcs=[];for(let i=a;i<=b;i+=step){arr.push(+T.la[i].toFixed(4),+T.lo[i].toFixed(4));const i0=Math.max(0,i-3),i1=Math.min(n-1,i+3);pcs.push(Math.round((T.t[i1]-T.t[i0])/((i1-i0)*T.s/1000)))}
+    rt[r.id]=arr;rp[r.id]=pcs;
+  }
+  return{rt,rp};
+}
+async function shareFeed(){
+  let R={rt:{},rp:{}};try{R=await pubRoutes()}catch(e){}
+  DBH.doc('feed/'+ME).set({uid:ME,runs:pubRuns(),rt:R.rt,rp:R.rp}).catch(()=>{});
+}
+const STOPS=[[59,130,246],[34,197,94],[250,204,21],[249,115,22],[239,68,68]];
+function spColor(t){t=Math.max(0,Math.min(1,t));const x=t*(STOPS.length-1),i=Math.min(STOPS.length-2,Math.floor(x)),f=x-i,a=STOPS[i],b=STOPS[i+1];return 'rgb('+a.map((v,k)=>Math.round(v+(b[k]-v)*f)).join(',')+')'}
+function legend(lo,hi){const g='linear-gradient(90deg,'+STOPS.map(c=>'rgb('+c+')').join(',')+')';return `<div class="lg"><span>${fPace(hi)}</span><i style="background:${g}"></i><span>${fPace(lo)}</span><small>min/km \u00b7 blauw is langzamer, rood is sneller</small></div>`}
+function routeSvg(a,pc,M){
+  if(!a||a.length<8)return '';
+  const n=a.length/2,la=[],lo=[];for(let i=0;i<n;i++){la.push(a[2*i]);lo.push(a[2*i+1])}
+  let X,Y,VW,VH,bg='',st='display:block;width:100%;height:170px;margin:6px 0 0;background:var(--card);border:1px solid var(--line);border-radius:8px',sw=4;
+  if(M){X=i=>M.x(lo[i]).toFixed(1);Y=i=>M.y(la[i]).toFixed(1);VW=M.W;VH=M.H;bg=`<image href="data:${M.mime};base64,${M.data}" x="0" y="0" width="${M.W}" height="${M.H}" preserveAspectRatio="none"/>`;st='display:block;width:100%;height:auto;margin:6px 0 0;border:1px solid var(--line);border-radius:8px';sw=7}
+  else{
+    const kx=Math.cos(la[0]*Math.PI/180),la1=Math.max(...la),lo0=Math.min(...lo);
+    const x=lo.map(v=>(v-lo0)*kx*111320),y=la.map(v=>(la1-v)*110540),w=Math.max(...x)||1,h=Math.max(...y)||1,k=Math.min(520/w,170/h),pad=14;
+    X=i=>(x[i]*k+pad).toFixed(1);Y=i=>(y[i]*k+pad).toFixed(1);VW=w*k+2*pad;VH=h*k+2*pad;
+  }
+  let body,lg='';
+  const ok=pc&&pc.length==n,srt=ok?[...pc].sort((u,v)=>u-v):[],p5=ok?srt[Math.floor(.05*(n-1))]:0,p95=ok?Math.max(srt[Math.floor(.95*(n-1))],p5+1):0;
+  if(ok){body=la.map((_,i)=>i?`<line x1="${X(i-1)}" y1="${Y(i-1)}" x2="${X(i)}" y2="${Y(i)}" stroke="${spColor(1-(Math.min(p95,Math.max(p5,pc[i]))-p5)/(p95-p5))}" stroke-width="${sw}" stroke-linecap="round"/>`:'').join('');lg=legend(p5,p95)}
+  else body=`<polyline fill="none" stroke="var(--accent)" stroke-width="${M?6:3}" stroke-linejoin="round" stroke-linecap="round" points="${la.map((_,i)=>X(i)+','+Y(i)).join(' ')}"/>`;
+  return `<svg viewBox="0 0 ${VW.toFixed(0)} ${VH.toFixed(0)}" style="${st}" role="img" aria-label="Route">${bg}${body}</svg>${lg}`;
+}
+const EMOJI=['👍','❤️','🔥','💪','👏','🏃','😮','🎉','💯'];
+let PICK={};
+const nmOf=u=>u==ME?'Jij':NAMES[u]||'Iemand';
+function myEmo(d,k){const x=(d.emo||[]).find(y=>y.k==k);return x?x.e:((d.likes||[]).includes(k)?'👍':'')}
+function notifs(){
+  if(S.notif===false||!ME||!S.ready)return [];
+  if(S.nSeen===undefined){S.nSeen=Date.now();persist()}
+  const out=[];
+  Object.values(REACT).forEach(x=>{
+    if(x.uid==ME)return;
+    (x.lts||[]).forEach(l=>{if(String(l.k).startsWith(ME+':')&&!(x.emo||[]).some(y=>y.k==l.k))out.push({u:x.uid,k:l.k,ts:l.ts,type:'emoji',e:'👍'})});
+    (x.emo||[]).forEach(l=>{if(String(l.k).startsWith(ME+':'))out.push({u:x.uid,k:l.k,ts:l.ts,type:'emoji',e:l.e})});
+    (x.comments||[]).forEach(c=>{if(String(c.k).startsWith(ME+':'))out.push({u:x.uid,k:c.k,ts:c.ts,type:'reactie',x:c.x})});
+    (x.cl||[]).forEach(l=>{if(String(l.c).startsWith(ME+':'))out.push({u:x.uid,k:l.k,ts:l.ts,type:'clike'})});
+  });
+  return out.sort((a,b)=>b.ts-a.ts);
+}
+function renderNotifs(){
+  const bell=$('#bell'),np=$('#np');if(!bell||!np)return;
+  const ns=notifs(),unread=ns.filter(n=>n.ts>(S.nSeen||0));
+  bell.hidden=S.notif===false||!ME||!S.ready;
+  $('#bn').textContent=unread.length?String(unread.length):'';
+  if(bell.hidden){np.hidden=true;return}
+  np.innerHTML='<b>Meldingen</b>'+(unread.length?unread.slice(0,20).map(n=>{const rr=runs.find(x=>ME+':'+x.id==n.k),when=rr?dt(rr.date).toLocaleDateString('nl-NL',{day:'numeric',month:'short'}):'';return `<p>${esc(NAMES[n.u]||'Iemand')} ${n.type=='clike'?'vond je reactie leuk \u2665 op de run':n.type=='emoji'?'reageerde met '+n.e+' op':'reageerde op'}${n.type=='clike'?'':' je run'}${when?' van '+when:''}${n.x?': '+esc(n.x):''} <small style="color:var(--muted)">(${tfmt(n.ts)})</small></p>`}).join('')+'<button type="button" id="nread" style="margin-top:6px;padding:8px 14px;font-size:15px">Markeer als gelezen</button>':'<p style="color:var(--muted)">Geen nieuwe meldingen.</p>');
+}
+document.addEventListener('click',e=>{
+  const np=$('#np');if(!np)return;
+  if(e.target.closest('#bell')){np.hidden=!np.hidden;$('#bell').setAttribute('aria-expanded',String(!np.hidden));if(!np.hidden)renderNotifs();return}
+  if(e.target.closest('#nread')){S.nSeen=Date.now();persist();renderNotifs();np.hidden=true;$('#bell').setAttribute('aria-expanded','false');return}
+  if(!np.hidden&&!e.target.closest('#np'))np.hidden=true;
+});
+function pubRuns(){
+  if(S.share===false)return [];
+  return sorted().reverse().slice(0,60).map(r=>({id:r.id,date:r.date,km:r.km,sec:r.sec,hr:r.hr||0,tl:r.tl||'',t:(r.planText||'').split(':')[0]}));
+}
+const persist=()=>{try{localStorage.setItem('settings',JSON.stringify(S))}catch(e){}syncDb()};
+function goalBar(g,e){
+  const pct=Math.min(100,Math.round(g.sec/e.t*100));let eta;
+  if(e.t<=g.sec)eta='Op papier haal je dit doel nu al.';
+  else if(e.trend>.002){const mo=Math.min(60,(e.t/g.sec-1)/e.trend),d=new Date(Date.now()+mo*30*DAY);eta='Op je huidige trend haal je dit doel rond '+d.toLocaleDateString('nl-NL',{month:'long',year:'numeric'})+(d>dt(g.date)?', na je doeldatum.':', voor je doeldatum.')}
+  else eta='Er is nog geen duidelijke verbetering om een datum uit af te leiden.';
+  return `<div style="margin-top:6px;width:100%"><div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Voortgang naar doel" style="height:8px;background:var(--line);border-radius:4px"><div style="height:8px;width:${pct}%;background:var(--accent);border-radius:4px"></div></div><small style="color:var(--muted)">${pct}% van je doel. ${eta}</small></div>`;
+}
+function renderGoals(rs){
+  const el=$('#goals');if(!el)return;
+  const all=[{n:S.mainName||'Hoofddoel',km:S.gk,sec:S.gs,date:S.gd,pub:S.mainPub!==false,main:1}].concat(S.more||[]);
+  el.innerHTML=all.map(g=>{
+    const e=estimate(rs,g.km),days=Math.ceil((dt(g.date)-Date.now())/DAY);
+    return `<div class="ses" style="flex-direction:column;gap:2px"><b>${esc(g.n)}${g.main?' (voor je schema)':''}</b><span>${nf(g.km,2)} km in ${fTime(g.sec)} \u00b7 ${dt(g.date).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})}${days>0?' \u00b7 nog '+days+' dagen':''} \u00b7 ${g.pub?'openbaar':'priv\u00e9'}</span>${e?`<span style="color:var(--muted)">Nu verwacht: ${fTime(e.t)}${e.t>g.sec?' ('+fTime(e.t-g.sec)+' te langzaam)':' (doel gehaald op papier)'}</span>${goalBar(g,e)}`:''}</div>`}).join('');
+}
+function renderGoalAdmin(){
+  const L=S.more||[];
+  const u5=$('#u5');if(u5)u5.textContent=L.length?L.length+' extra doel'+(L.length>1?'en':''):'Nog geen extra doelen';
+  $('#glist').innerHTML=L.length?L.map(g=>`<li><div><b>${esc(g.n)}</b><br><small>${nf(g.km,2)} km in ${fTime(g.sec)} \u00b7 ${esc(g.date)} \u00b7 ${g.pub?'openbaar':'priv\u00e9'}</small></div><span><button type="button" class="ghost" data-gv="${g.id}">${g.pub?'Maak priv\u00e9':'Maak openbaar'}</button> <button type="button" class="ghost" data-gd="${g.id}">Verwijder</button></span></li>`).join(''):'<li class="empty">Nog geen extra doelen.</li>';
+}
+$('#gD').value=dstr(new Date(Date.now()+90*DAY));
+function addGoal(){
+  const km=parseNum($('#gK').value),sec=parseTime($('#gT').value),date=$('#gD').value;
+  if(!(km>0)||!(sec>0)||!date){$('#gMsg').textContent='Vul een afstand, een tijd (bijvoorbeeld 24:00) en een datum in.';return}
+  S.more=(S.more||[]).concat([{id:'x'+Date.now(),n:$('#gN').value.trim().slice(0,60)||nf(km,2)+' km',km,sec,date,pub:$('#gV').value=='1'}]);
+  persist();renderGoalAdmin();render();$('#gMsg').textContent='Doel toegevoegd.';$('#gN').value='';$('#gK').value='';$('#gT').value='';
+}
+$('#gAdd').addEventListener('click',addGoal);
+$('#gf').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addGoal()}});
+$('#glist').addEventListener('click',e=>{
+  const v=e.target.dataset.gv,d=e.target.dataset.gd;if(!v&&!d)return;
+  S.more=(S.more||[]).filter(g=>!(d&&g.id==d)).map(g=>g.id==v?{...g,pub:!g.pub}:g);
+  persist();renderGoalAdmin();render();
+});
+async function names(ids){
+  const miss=ids.filter(i=>!(i in NAMES));if(!miss.length)return;
+  try{const ps=await(await claude.use('user')).profiles(miss);miss.forEach(i=>NAMES[i]=(ps[i]&&ps[i].name)||'Iemand')}catch(e){miss.forEach(i=>NAMES[i]='Iemand')}
+}
+function saveReact(){const d=REACT[ME];if(!(DBH&&ME&&d))return;d.u=Date.now();DBH.doc('reactions/'+ME).set(d).then(()=>{$('#fmsg').textContent=''},()=>{$('#fmsg').textContent='Opslaan is niet gelukt. Probeer het nog een keer.'})}
+async function renderFeed(){
+  const el=$('#feed');if(!el)return;
+  const uid=ME||'me',items=[];
+  Object.values(FEED).forEach(f=>{if(f.uid==ME)return;(f.runs||[]).forEach(r=>items.push({...r,uid:f.uid}))});
+  if(S.ready&&S.share!==false)pubRuns().forEach(r=>items.push({...r,uid}));
+  items.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1));
+  const shown=items.slice(0,60);
+  const ns=notifs(),unread=ns.filter(n=>n.ts>(S.nSeen||0)),hb=document.querySelector('#tabs button[data-t="feed"]');
+  if(hb)hb.querySelector('.lbl').textContent='Home';renderNotifs();
+  if(!shown.length){el.innerHTML='<p class="empty">Nog geen runs. Zodra jij of iemand anders een run opslaat, verschijnt die hier.</p>';return}
+  const n0=++fseq;await names([...new Set(shown.map(i=>i.uid).concat(ns.map(n=>n.u),Object.values(REACT).map(x=>x.uid)))].filter(i=>i!='me'));if(n0!=fseq)return;renderNotifs();
+  el.querySelectorAll('input[data-ci]').forEach(i=>{DRAFT[i.dataset.ci]=i.value});
+  const mine=REACT[ME]||{uid:ME,likes:[],comments:[]};
+  const all=Object.values(REACT);
+  renderNotifs();
+  el.innerHTML=shown.map(r=>{
+    const key=r.uid+':'+r.id,cnt={},who={},cur=myEmo(mine,key);all.forEach(x=>{const e=myEmo(x,key);if(e){cnt[e]=(cnt[e]||0)+1;(who[e]=who[e]||[]).push(x.uid)}});{const F=FEED[r.uid==uid?ME:r.uid]||{};RD[key]={a:(F.rt||{})[r.id],pc:(F.rp||{})[r.id]}}
+    const cms=[];all.forEach(x=>(x.comments||[]).forEach(c=>{if(c.k==key)cms.push({...c,u:x.uid})}));cms.sort((a,b)=>a.ts-b.ts);
+    const nm=r.uid=='me'||r.uid==ME?'Jij':NAMES[r.uid]||'Iemand',own=r.uid==uid;
+    return `<article><div class="fh"><div class="av">${esc((nm||'?').slice(0,1).toUpperCase())}</div><div><b>${esc(nm)}</b><span>${esc(dt(r.date).toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}${r.tl?' om '+esc(r.tl):''}</span></div></div><div class="ft2">${esc(r.t||'Run')}</div>${own?recBadge(r.id):''}<div class="fs"${own?` data-open="${esc(r.id)}" style="cursor:pointer"`:''}><div><small>Afstand</small><b>${nf(r.km,2)} km</b></div><div><small>Tempo</small><b>${fPace(r.sec/r.km)} /km</b></div><div><small>Tijd</small><b>${fTime(r.sec)}</b></div>${r.hr?`<div><small>Hartslag</small><b>${r.hr}</b></div>`:''}</div>${own?(()=>{const t=coachLine(r.id);return t?`<div class="cl">${esc(t)}</div>`:''})():''}<div class="rm" data-rk="${esc(key)}">${routeSvg(RD[key].a,RD[key].pc,cacheGet(key))}</div><div class="fa">${Object.entries(cnt).map(([e,n])=>`<button class="ghost${e==cur?' on':''}" data-ek="${esc(key)}" data-e="${e}" aria-pressed="${e==cur}" title="${e==cur?'Tik om je reactie in te trekken':'Reageer ook met '+e}">${e} ${n}</button>`).join('')}<button class="ghost" data-pick="${esc(key)}" aria-label="Reageer met een emoji">${cur?'Wijzig':'Emoji'} +</button><button class="ghost" data-cm="${esc(key)}">Reacties${cms.length?' ('+cms.length+')':''}</button></div>${Object.keys(who).length?`<div class="who">${Object.entries(who).map(([e,u])=>`<span>${e} ${u.map(nmOf).map(esc).join(', ')}</span>`).join('<br>')}</div>`:''}${PICK[key]?`<div class="fa" style="flex-wrap:wrap">${EMOJI.map(e=>`<button class="ghost${e==cur?' on':''}" style="font-size:22px;padding:4px 10px" data-ek="${esc(key)}" data-e="${e}" aria-label="${e}">${e}</button>`).join('')}</div>`:''}${OPEN[key]?`<div class="cm">${cms.map(c=>`<p><b>${esc(c.u==ME?'Jij':NAMES[c.u]||'Iemand')}</b> <small style="color:var(--muted)">${tfmt(c.ts)}</small><br>${esc(c.x)}${c.u==ME?` <button class="ghost" style="padding:2px 8px;font-size:13px" data-delc="${c.ts}">x</button>`:''}${(()=>{const cid=c.u+':'+c.ts,lk=all.filter(x=>(x.cl||[]).some(l=>l.k==key&&l.c==cid)).map(x=>x.uid),me=lk.includes(ME);return `<br><button class="ghost${me?' on':''}" style="padding:2px 10px;font-size:13px" data-clk="${esc(key)}" data-clc="${esc(cid)}" aria-pressed="${me}" title="${me?'Tik om je like in te trekken':'Like deze reactie'}">${me?'\u2665':'\u2661'} ${lk.length||''}</button>${lk.length?` <small style="color:var(--muted)">${lk.map(nmOf).map(esc).join(', ')}</small>`:''}`})()}</p>`).join('')}<form data-post="${esc(key)}"><input data-ci="${esc(key)}" maxlength="280" placeholder="Schrijf een reactie" value="${esc(DRAFT[key]||'')}"><button type="submit">Plaats</button></form></div>`:''}</article>`;
+  }).join('');
+  feedMaps();
+}
+$('#feed').addEventListener('click',e=>{try{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cm){OPEN[b.dataset.cm]=!OPEN[b.dataset.cm];renderFeed();return}
+  
+  if(b.dataset.pick){PICK[b.dataset.pick]=!PICK[b.dataset.pick];renderFeed();return}
+  if(!b.dataset.ek&&!b.dataset.delc&&!b.dataset.clk)return;
+  if(!(DBH&&ME)){alert('Log in om te reageren.');return}
+  const d=REACT[ME]=REACT[ME]||{uid:ME,likes:[],comments:[]};
+  if(b.dataset.clk){const k=b.dataset.clk,c=b.dataset.clc,had=(d.cl||[]).some(l=>l.k==k&&l.c==c);d.cl=(d.cl||[]).filter(l=>!(l.k==k&&l.c==c));if(!had)d.cl.push({k,c,ts:Date.now()});saveReact();renderFeed();return}
+  if(b.dataset.ek){const k=b.dataset.ek,em=b.dataset.e,cur=myEmo(d,k);d.likes=(d.likes||[]).filter(x=>x!=k);d.lts=(d.lts||[]).filter(x=>x.k!=k);d.emo=(d.emo||[]).filter(x=>x.k!=k);if(cur!==em)d.emo.push({k,e:em,ts:Date.now()});PICK[k]=false;saveReact();renderFeed()}
+  else if(b.dataset.delc){d.comments=d.comments.filter(c=>String(c.ts)!=b.dataset.delc);saveReact();renderFeed()}
+}catch(err){$('#fmsg').textContent='Fout: '+err.message}});
+$('#feed').addEventListener('submit',e=>{try{
+  e.preventDefault();const f=e.target,k=f.dataset.post;if(!k)return;
+  if(!(DBH&&ME)){alert('Log in om te reageren.');return}
+  const x=f.querySelector('input').value.trim().slice(0,280);if(!x)return;
+  const d=REACT[ME]=REACT[ME]||{uid:ME,likes:[],comments:[]};
+  d.comments.push({k,x,ts:Date.now()});if(d.comments.length>300)d.comments.shift();
+  DRAFT[k]='';saveReact();renderFeed();
+}catch(err){$('#fmsg').textContent='Fout: '+err.message}});
+renderGoalAdmin();
+$('#pf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const sev=+$('#pS').value;
+  S.pains=(S.pains||[]).concat([{id:'p'+Date.now(),loc:$('#pL').value,sev,date:dstr(new Date()),note:$('#pN').value.trim().slice(0,120),done:''}]).slice(-30);
+  persist();render();$('#pN').value='';
+  $('#pMsg').textContent=sev>=7?'Genoteerd. Stop met hardlopen tot het beter is en laat het bekijken door een huisarts of fysiotherapeut. Het schema is aangepast.':sev>=4?'Genoteerd. De komende twee weken zijn alle trainingen rustig. Wordt het niet beter, ga dan naar een fysiotherapeut.':'Genoteerd. Deze week geen intensieve training. Het schema is aangepast.';
+});
+$('#plist').addEventListener('click',e=>{
+  const d=e.target.dataset.pd,x=e.target.dataset.px;if(!d&&!x)return;
+  S.pains=(S.pains||[]).filter(p=>!(x&&p.id==x)).map(p=>p.id==d?{...p,done:dstr(new Date())}:p);
+  persist();render();
+});
+let shots=[];
+function showShotList(list){
+  shots=[];$('#shotGo').hidden=$('#shotClr').hidden=true;
+  $('#shotList').innerHTML=list.map((x,i)=>{const o=PO.find(p=>p.date==x.date);return `<label style="flex-direction:row;align-items:center;gap:8px;padding:6px 0"><input type="checkbox" checked data-i="${i}" style="width:auto;padding:0"><span>${esc(x.date||'datum onbekend')} · ${nf(x.km,2)} km · ${fTime(x.sec)} · ${fPace(x.sec/x.km)} min/km${x.avgHr?' · '+Number(x.avgHr)+' bpm':''}${o?' · '+esc(o.day)+': '+esc(o.text.split(':')[0]):''}</span></label>`}).join('')+'<button type="button" id="shotSave">Geselecteerde runs opslaan</button>';
+  $('#shotSave').onclick=()=>{
+    let n=0;
+    $('#shotList').querySelectorAll('input:checked').forEach(c=>{
+      const x=list[+c.dataset.i],date=/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')?x.date:dstr(new Date());
+      if(runs.some(r=>r.date==date&&Math.abs(r.km-x.km)<.05))return;
+      const o=PO.find(p=>p.date==date&&!runs.some(r=>r.plan==p.key));
+      runs.push({id:'s'+Date.now()+Math.random().toString(36).slice(2,6),date,km:x.km,sec:x.sec,hr:Math.round(Number(x.avgHr))||0,plan:o?o.key:'',planText:o?o.text:'',sp:(x.splits||[]).map(parseTime).filter(v=>v>0),hs:(x.hrSplits||[]).map(Number).filter(v=>v>0)});n++;
+    });
+    save();render();fillPlanSelect();$('#shotList').innerHTML='';$('#shotMsg').textContent=n+' runs opgeslagen.';
+  };
+}
+initDb();initShot();enrichRuns();
+fillPlanSelect();
+render();
+</script>
+</body>
+</html>
