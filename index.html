@@ -992,9 +992,10 @@ $('#sf').addEventListener('submit',e=>{
 });
 const TM={'Trainingsschema':'home','Afstand per week':'home','Tempo per run':'home','Hartslag per run':'home','Run toevoegen':'runs','Garmin koppelen':'runs','Laatste runs':'runs','Groep':'grp','Instellingen':'set','Activiteit':'feed','Mijn doelen':'home','Klachten':'runs','Conditie':'home','Zonetijd':'st','Belasting en vorm':'st','Records':'st','Kalender en badges':'st','Schoenen':'st'};
 document.querySelectorAll('main>.hero,main>.stats,main>section').forEach(el=>{const h=el.querySelector('h2');el.dataset.tab=h?(TM[h.textContent]||'home'):'home'});
-function showTab(t){document.querySelectorAll('main [data-tab]').forEach(el=>el.classList.toggle('off',el.dataset.tab!=t));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));const tt={feed:'Home',home:'Mijn voortgang',runs:'Runs',grp:'Groep',st:'Statistiek',set:'Instellingen'};if($('#topT'))$('#topT').textContent=tt[t]||''}
+function startTab(){let t='feed';try{t=sessionStorage.getItem('tab')||t}catch(e){}return['feed','home','runs','grp','st','set'].includes(t)?t:'feed'}
+function showTab(t){try{sessionStorage.setItem('tab',t)}catch(e){}document.querySelectorAll('main [data-tab]').forEach(el=>el.classList.toggle('off',el.dataset.tab!=t));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));const tt={feed:'Home',home:'Mijn voortgang',runs:'Runs',grp:'Groep',st:'Statistiek',set:'Instellingen'};if($('#topT'))$('#topT').textContent=tt[t]||''}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
-fillSettings();showTab('feed');gate();
+fillSettings();showTab(startTab());gate();
 const ZCOL=['#3B82F6','#22C55E','#FACC15','#F97316','#EF4444'];
 const defShoe=()=>{const x=(S.shoes||[]).find(q=>q.def);return x?x.id:''};
 function profile(T){
