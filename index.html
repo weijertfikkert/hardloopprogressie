@@ -71,8 +71,21 @@ nav#tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);bord
 #feed .fa button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 #feed .cm{margin-top:8px;padding-left:10px;border-left:3px solid var(--line)}
 #feed .cm p{margin:4px 0}
-#feed .cm form{display:flex;gap:6px;margin-top:6px}
+#feed .cm form{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 #feed .cm input{flex:1}
+#feed .ci{display:flex;gap:8px;align-items:flex-start;margin:8px 0}
+#feed .ci.re{margin-left:22px;padding-left:8px;border-left:2px solid var(--line)}
+#feed .cb{flex:1;min-width:0}
+#feed .ct{margin:2px 0;overflow-wrap:anywhere}
+#feed .ca{display:flex;gap:12px;font-size:13px}
+#feed .ca button{background:none;border:0;padding:2px 0;color:var(--muted);font-size:13px;cursor:pointer;text-decoration:underline}
+#feed .lk{flex:none;padding:2px 10px;font-size:14px;min-width:48px}
+.tag{color:var(--accent);font-weight:700}
+#feed .rb{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 8px;margin-top:6px;font-size:13px}
+#feed .rb button{background:none;border:0;color:var(--muted);padding:2px 6px;cursor:pointer}
+#feed .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#feed .tg button{padding:4px 10px;font-size:14px}
+label:has(#sR){display:none!important}
 body{font-family:-apple-system,"Helvetica Neue",Roboto,Arial,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 main{padding:12px 14px 24px}
 h1,h2,.big,.stats b{font-family:inherit}
@@ -287,7 +300,7 @@ label{min-width:0}
 <p id="sMsg" role="status" style="color:var(--accent);margin:6px 0"></p>
 <div id="acct" style="margin:14px 0 0">
 <p id="acInfo" style="color:var(--muted);margin:0 0 8px"></p>
-<p style="color:var(--muted);font-size:12px;margin:0 0 8px">Versie: 31 dec 2026, 12:30</p>
+<p style="color:var(--muted);font-size:12px;margin:0 0 8px">Versie: 31 dec 2026, 14:30</p>
 <button class="ghost" id="acOut" type="button">Uitloggen</button>
 <details style="margin-top:10px"><summary>Account en gegevens verwijderen</summary>
 <p style="color:var(--muted);font-size:14px">Hiermee verwijder je je account, je runs, routes, instellingen, reacties en alles wat je op Home hebt gedeeld. Dit kan niet ongedaan worden gemaakt. Maak eerst een back-up als je je runs wilt bewaren.</p>
@@ -426,7 +439,7 @@ $('acDel').onclick=async()=>{
     await m.au.reauthenticateWithCredential(u,m.au.EmailAuthProvider.credential(u.email,pw));
     const uid=u.uid,del=p=>m.fs.deleteDoc(m.fs.doc(m.db,p)).catch(()=>{});
     let rs=[];try{const s=await m.fs.getDoc(m.fs.doc(m.db,'data/users/'+uid+'/runs'));if(s.exists())rs=(dec(s.data()).runs)||[]}catch(e){}
-    for(const r of rs)await del('data/users/'+uid+'/t_'+r.id);
+    for(const r of rs){await del('data/users/'+uid+'/t_'+r.id);await del('tracks/'+uid+'_'+r.id)}
     await del('data/users/'+uid+'/runs');await del('data/users/'+uid+'/settings');await del('board/'+uid);await del('feed/'+uid);await del('reactions/'+uid);await del('members/'+uid);
     await m.au.deleteUser(u);wipeLocal();location.reload();
   }catch(e){out.textContent=(e&&e.code=='auth/invalid-credential'||e&&e.code=='auth/wrong-password')?'Wachtwoord klopt niet.':eMsg(e);b.disabled=false}
@@ -557,7 +570,7 @@ $('#f').addEventListener('submit',e=>{
   runs.push({id:Date.now()+''+Math.random().toString(36).slice(2,6),date:$('#fd').value,km,sec,hr,plan:$('#fs').value,sh:defShoe(),planText:((PO.find(o=>o.key==$('#fs').value)||{}).text)||'',sp,hs});
   save();render();say('Run opgeslagen.');['fk','ft','fp','fh','fsp','fhs'].forEach(i=>$('#'+i).value='');fillPlanSelect();
 });
-$('#list').addEventListener('click',e=>{const id=e.target.dataset.id;if(!id)return;runs=runs.filter(r=>r.id!=id);save();render()});
+$('#list').addEventListener('click',e=>{const id=e.target.dataset.id;if(!id)return;const rr=runs.find(r=>r.id==id);if(rr&&rr.tpub&&DBH&&ME)DBH.doc('tracks/'+ME+'_'+id).delete().catch(()=>{});runs=runs.filter(r=>r.id!=id);save();render()});
 
 function parseCSV(t){
   const rows=[];let row=[],c='',q=false;
@@ -1484,16 +1497,30 @@ async function openRun(id){
   $('#feSave').onclick=()=>{r.fe=+$('#feSel').value||0;r.sl=+$('#slSel').value||0;r.en=+$('#enSel').value||0;{const tv=$('#tpIn').value.trim();r.tp=tv===''?null:Math.max(-30,Math.min(45,parseFloat(tv.replace(',','.'))||0))}r.nt=$('#feNote').value.trim().slice(0,200);r.sh=$('#shSel')?$('#shSel').value:r.sh;save();render();$('#feMsg').textContent='Opgeslagen. Open de run opnieuw voor bijgewerkt advies.'};
   if(T){bindScrub(T);if(r.up!=null&&$('#cE'))$('#cE').insertAdjacentHTML('afterend','<p style="color:var(--muted);margin:4px 0 0">Stijging ongeveer '+r.up+' m \u00b7 daling ongeveer '+r.dn+' m. Op vlak terrein is dit een ruwe schatting.</p>');$('#dvBody').insertAdjacentHTML('beforeend',mapLinks(T));CURRUN=id;getMap(T).then(M=>{if(M&&CURRUN==id&&!$('#dv').classList.contains('off'))bindScrub(T,M)})}
 }
-document.addEventListener('click',e=>{const el=e.target.closest('[data-open]');if(el&&!e.target.closest('button'))openRun(el.dataset.open)});
-document.addEventListener('keydown',e=>{if(e.key=='Escape')$('#dv').classList.add('off');else if(e.key=='Enter'&&e.target.dataset&&e.target.dataset.open)openRun(e.target.dataset.open)});
-let FEED={},REACT={},NAMES={},OPEN={},DRAFT={},fseq=0;
+const withZ=(z,f)=>{const o=S.z;if(z&&z.length==6)S.z=z;try{return f()}finally{S.z=o}};
+async function openPeer(uid,id){
+  const nm=NAMES[uid]||'Iemand',key=uid+'_'+id;
+  $('#dvBox').innerHTML=`<button class="ghost" id="dvX">Sluiten</button><h2 style="margin-top:14px">Run van ${esc(nm)}</h2><div id="dvBody"><p class="empty">Gegevens laden\u2026</p></div>`;
+  $('#dv').classList.remove('off');$('#dv').scrollTop=0;$('#dvX').onclick=()=>$('#dv').classList.add('off');
+  let doc=null;try{const sn=await DBH.doc('tracks/'+key).get();if(sn.exists)doc=sn.data()}catch(e){}
+  if(!doc||!doc.run){$('#dvBody').innerHTML='<p class="empty">De details van deze run zijn nog niet beschikbaar. Ze verschijnen zodra '+esc(nm)+' de app opent. Probeer het later nog eens.</p>';return}
+  const r=doc.run,T=doc.T;
+  $('#dvBox').innerHTML=`<button class="ghost" id="dvX">Sluiten</button><h2 style="margin-top:14px">${esc(nm)} \u00b7 ${esc(dt(r.date).toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}${r.tl?' om '+esc(r.tl):''}</h2>${r.planText?'<p style="color:var(--muted);margin:0 0 8px">'+esc(r.planText)+'</p>':''}<div class="stats"><div><b>${nf(r.km,2)}</b><span>km</span></div><div><b>${fTime(r.sec)}</b><span>tijd</span></div><div><b>${fPace(r.sec/r.km)}</b><span>min/km</span></div></div><div class="stats" style="margin-top:0"><div><b>${r.hr||'\u2013'}</b><span>gem. hartslag</span></div><div><b>${r.hs&&r.hs.length?Math.max(...r.hs):'\u2013'}</b><span>hoogste km-hartslag</span></div><div><b>${r.sp&&r.sp.length?fPace(Math.min(...r.sp)):'\u2013'}</b><span>snelste km</span></div></div><div id="dvBody"></div>`;
+  $('#dvX').onclick=()=>$('#dv').classList.add('off');
+  $('#dvBody').innerHTML=(T?withZ(doc.z,()=>trackView(T)):'')+(!T&&!(r.sp&&r.sp.length)?'<p class="empty">Van deze run zijn geen route of kilometertijden bekend.</p>':kmTable(r,false))+(T?'<p style="color:var(--muted);font-size:13px">De eerste en laatste 300 m zijn weggelaten uit de kaart en grafieken, zodat niemand het thuisadres kan afleiden.</p>':'');
+  if(T){withZ(doc.z,()=>bindScrub(T));if(r.up!=null&&$('#cE'))$('#cE').insertAdjacentHTML('afterend','<p style="color:var(--muted);margin:4px 0 0">Stijging ongeveer '+r.up+' m \u00b7 daling ongeveer '+r.dn+' m.</p>');$('#dvBody').insertAdjacentHTML('beforeend',mapLinks(T));CURRUN='peer:'+key;getMap(T).then(M=>{if(M&&CURRUN=='peer:'+key&&!$('#dv').classList.contains('off'))withZ(doc.z,()=>bindScrub(T,M))})}
+}
+document.addEventListener('click',e=>{const pe=e.target.closest('[data-peer]');if(pe){const[u,i]=pe.dataset.peer.split('|');openPeer(u,i);return}const el=e.target.closest('[data-open]');if(el&&!e.target.closest('button'))openRun(el.dataset.open)});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')$('#dv').classList.add('off');else if(e.key=='Enter'&&e.target.dataset&&e.target.dataset.open)openRun(e.target.dataset.open);else if(e.key=='Enter'&&e.target.dataset&&e.target.dataset.peer){const[u,i]=e.target.dataset.peer.split('|');openPeer(u,i)}});
+let FEED={},REACT={},NAMES={},OPEN={},DRAFT={},REPLY={},fseq=0;
+function setDraft(k,v){const i=document.querySelector('input[data-ci="'+CSS.escape(k)+'"]');if(i)i.value=v;DRAFT[k]=v}
 function tfmt(ts){const d=new Date(ts),n=new Date(),hm=d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});return d.toDateString()==n.toDateString()?'vandaag '+hm:d.toLocaleDateString('nl-NL',{day:'numeric',month:'short'})+' '+hm}
 function pubGoals(){
   const a=[];if(S.mainPub!==false)a.push({n:S.mainName||'Hoofddoel',km:S.gk,sec:S.gs,date:S.gd});
   (S.more||[]).forEach(g=>{if(g.pub)a.push({n:g.n,km:g.km,sec:g.sec,date:g.date})});return a;
 }
 async function pubRoutes(){
-  if(S.share===false||S.route===false)return{rt:{},rp:{}};
+  if(S.share===false)return{rt:{},rp:{}};
   const rt={},rp={};
   for(const r of sorted().reverse().filter(r=>r.trk).slice(0,15)){
     const T=await getTrack(r.id);if(!T)continue;
@@ -1507,6 +1534,32 @@ async function pubRoutes(){
 async function shareFeed(){
   let R={rt:{},rp:{}};try{R=await pubRoutes()}catch(e){}
   DBH.doc('feed/'+ME).set({uid:ME,runs:pubRuns(),rt:R.rt,rp:R.rp}).catch(()=>{});
+  pubTracks();
+}
+let PTB=false;
+async function pubTracks(){
+  if(PTB||!(DBH&&ME&&S.ready))return;PTB=true;
+  try{
+    let ch=false;
+    if(S.share===false){
+      for(const r of runs)if(r.tpub){try{await DBH.doc('tracks/'+ME+'_'+r.id).delete();delete r.tpub;ch=true}catch(e){}}
+    }else{
+      for(const r of sorted().reverse().slice(0,60)){
+        const fl=(r.trk?(r.pf&&r.pf.v===2?2:1)+(r.up!=null?10:0):1)+(r.trk?0:100);if(r.tpub===fl)continue;
+        let P=null;
+        if(r.trk){
+          const T=await getTrack(r.id);if(!T||!T.la||T.la.length<40)continue;
+          const n=T.la.length,a=Math.ceil(300/T.s),b=n-1-a;if(b-a<20)continue;
+          const sl=x=>x?x.slice(a,b+1):undefined,t0=T.t[a],rd=(x,d)=>x?x.map(v=>+v.toFixed(d)):x;
+          P={s:T.s,t:rd(T.t.slice(a,b+1).map(v=>v-t0),1),hr:sl(T.hr),cd:sl(T.cd),el:rd(sl(T.el),1),la:rd(sl(T.la),5),lo:rd(sl(T.lo),5)};
+          while(JSON.stringify(P).length>800000){const f=x=>x?x.filter((_,i)=>i%2==0):x;P={s:P.s*2,t:f(P.t),hr:f(P.hr),cd:f(P.cd),el:f(P.el),la:f(P.la),lo:f(P.lo)}}
+        }
+        const run={id:r.id,date:r.date,km:r.km,sec:r.sec,hr:r.hr,sp:r.sp,hs:r.hs,tl:r.tl,planText:r.planText,pf:r.pf,hb:r.hb,pb:r.pb,up:r.up,dn:r.dn,tp:r.tp,cd:r.cd};
+        await DBH.doc('tracks/'+ME+'_'+r.id).set(P?{run,z:S.z,T:P}:{run,z:S.z});r.tpub=fl;ch=true;
+      }
+    }
+    if(ch)save();
+  }catch(e){}finally{PTB=false}
 }
 const STOPS=[[59,130,246],[34,197,94],[250,204,21],[249,115,22],[239,68,68]];
 function spColor(t){t=Math.max(0,Math.min(1,t));const x=t*(STOPS.length-1),i=Math.min(STOPS.length-2,Math.floor(x)),f=x-i,a=STOPS[i],b=STOPS[i+1];return 'rgb('+a.map((v,k)=>Math.round(v+(b[k]-v)*f)).join(',')+')'}
@@ -1539,7 +1592,8 @@ function notifs(){
     if(x.uid==ME)return;
     (x.lts||[]).forEach(l=>{if(String(l.k).startsWith(ME+':')&&!(x.emo||[]).some(y=>y.k==l.k))out.push({u:x.uid,k:l.k,ts:l.ts,type:'emoji',e:'👍'})});
     (x.emo||[]).forEach(l=>{if(String(l.k).startsWith(ME+':'))out.push({u:x.uid,k:l.k,ts:l.ts,type:'emoji',e:l.e})});
-    (x.comments||[]).forEach(c=>{if(String(c.k).startsWith(ME+':'))out.push({u:x.uid,k:c.k,ts:c.ts,type:'reactie',x:c.x})});
+    (x.comments||[]).forEach(c=>{const tg=(c.tg||[]).includes(ME),rp=c.re&&String(c.re).startsWith(ME+':'),own=String(c.k).startsWith(ME+':');
+      if(rp)out.push({u:x.uid,k:c.k,ts:c.ts,type:'antwoord',x:c.x});else if(tg)out.push({u:x.uid,k:c.k,ts:c.ts,type:'tag',x:c.x});else if(own)out.push({u:x.uid,k:c.k,ts:c.ts,type:'reactie',x:c.x})});
     (x.cl||[]).forEach(l=>{if(String(l.c).startsWith(ME+':'))out.push({u:x.uid,k:l.k,ts:l.ts,type:'clike'})});
   });
   return out.sort((a,b)=>b.ts-a.ts);
@@ -1550,7 +1604,7 @@ function renderNotifs(){
   bell.hidden=S.notif===false||!ME||!S.ready;
   $('#bn').textContent=unread.length?String(unread.length):'';
   if(bell.hidden){np.hidden=true;return}
-  np.innerHTML='<b>Meldingen</b>'+(unread.length?unread.slice(0,20).map(n=>{const rr=runs.find(x=>ME+':'+x.id==n.k),when=rr?dt(rr.date).toLocaleDateString('nl-NL',{day:'numeric',month:'short'}):'';return `<p>${esc(NAMES[n.u]||'Iemand')} ${n.type=='clike'?'vond je reactie leuk \u2665 op de run':n.type=='emoji'?'reageerde met '+n.e+' op':'reageerde op'}${n.type=='clike'?'':' je run'}${when?' van '+when:''}${n.x?': '+esc(n.x):''} <small style="color:var(--muted)">(${tfmt(n.ts)})</small></p>`}).join('')+'<button type="button" id="nread" style="margin-top:6px;padding:8px 14px;font-size:15px">Markeer als gelezen</button>':'<p style="color:var(--muted)">Geen nieuwe meldingen.</p>');
+  np.innerHTML='<b>Meldingen</b>'+(unread.length?unread.slice(0,20).map(n=>{const rr=runs.find(x=>ME+':'+x.id==n.k),when=rr?dt(rr.date).toLocaleDateString('nl-NL',{day:'numeric',month:'short'}):'';return `<p>${esc(NAMES[n.u]||'Iemand')} ${n.type=='clike'?'vond je reactie leuk \u2665 op de run':n.type=='emoji'?'reageerde met '+n.e+' op je run':n.type=='tag'?'noemde je in een reactie':n.type=='antwoord'?'antwoordde op je reactie':'reageerde op je run'}${when&&['clike','emoji','reactie'].includes(n.type)?' van '+when:''}${n.x?': '+esc(n.x):''} <small style="color:var(--muted)">(${tfmt(n.ts)})</small></p>`}).join('')+'<button type="button" id="nread" style="margin-top:6px;padding:8px 14px;font-size:15px">Markeer als gelezen</button>':'<p style="color:var(--muted)">Geen nieuwe meldingen.</p>');
 }
 document.addEventListener('click',e=>{
   const np=$('#np');if(!np)return;
@@ -1620,7 +1674,13 @@ async function renderFeed(){
     const key=r.uid+':'+r.id,cnt={},who={},cur=myEmo(mine,key);all.forEach(x=>{const e=myEmo(x,key);if(e){cnt[e]=(cnt[e]||0)+1;(who[e]=who[e]||[]).push(x.uid)}});{const F=FEED[r.uid==uid?ME:r.uid]||{};RD[key]={a:(F.rt||{})[r.id],pc:(F.rp||{})[r.id]}}
     const cms=[];all.forEach(x=>(x.comments||[]).forEach(c=>{if(c.k==key)cms.push({...c,u:x.uid})}));cms.sort((a,b)=>a.ts-b.ts);
     const nm=r.uid=='me'||r.uid==ME?'Jij':NAMES[r.uid]||'Iemand',own=r.uid==uid;
-    return `<article><div class="fh"><div class="av">${esc((nm||'?').slice(0,1).toUpperCase())}</div><div><b>${esc(nm)}</b><span>${esc(dt(r.date).toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}${r.tl?' om '+esc(r.tl):''}</span></div></div><div class="ft2">${esc(r.t||'Run')}</div>${own?recBadge(r.id):''}<div class="fs"${own?` data-open="${esc(r.id)}" style="cursor:pointer"`:''}><div><small>Afstand</small><b>${nf(r.km,2)} km</b></div><div><small>Tempo</small><b>${fPace(r.sec/r.km)} /km</b></div><div><small>Tijd</small><b>${fTime(r.sec)}</b></div>${r.hr?`<div><small>Hartslag</small><b>${r.hr}</b></div>`:''}</div>${own?(()=>{const t=coachLine(r.id);return t?`<div class="cl">${esc(t)}</div>`:''})():''}<div class="rm" data-rk="${esc(key)}">${routeSvg(RD[key].a,RD[key].pc,cacheGet(key))}</div><div class="fa">${Object.entries(cnt).map(([e,n])=>`<button class="ghost${e==cur?' on':''}" data-ek="${esc(key)}" data-e="${e}" aria-pressed="${e==cur}" title="${e==cur?'Tik om je reactie in te trekken':'Reageer ook met '+e}">${e} ${n}</button>`).join('')}<button class="ghost" data-pick="${esc(key)}" aria-label="Reageer met een emoji">${cur?'Wijzig':'Emoji'} +</button><button class="ghost" data-cm="${esc(key)}">Reacties${cms.length?' ('+cms.length+')':''}</button></div>${Object.keys(who).length?`<div class="who">${Object.entries(who).map(([e,u])=>`<span>${e} ${u.map(nmOf).map(esc).join(', ')}</span>`).join('<br>')}</div>`:''}${PICK[key]?`<div class="fa" style="flex-wrap:wrap">${EMOJI.map(e=>`<button class="ghost${e==cur?' on':''}" style="font-size:22px;padding:4px 10px" data-ek="${esc(key)}" data-e="${e}" aria-label="${e}">${e}</button>`).join('')}</div>`:''}${OPEN[key]?`<div class="cm">${cms.map(c=>`<p><b>${esc(c.u==ME?'Jij':NAMES[c.u]||'Iemand')}</b> <small style="color:var(--muted)">${tfmt(c.ts)}</small><br>${esc(c.x)}${c.u==ME?` <button class="ghost" style="padding:2px 8px;font-size:13px" data-delc="${c.ts}">x</button>`:''}${(()=>{const cid=c.u+':'+c.ts,lk=all.filter(x=>(x.cl||[]).some(l=>l.k==key&&l.c==cid)).map(x=>x.uid),me=lk.includes(ME);return `<br><button class="ghost${me?' on':''}" style="padding:2px 10px;font-size:13px" data-clk="${esc(key)}" data-clc="${esc(cid)}" aria-pressed="${me}" title="${me?'Tik om je like in te trekken':'Like deze reactie'}">${me?'\u2665':'\u2661'} ${lk.length||''}</button>${lk.length?` <small style="color:var(--muted)">${lk.map(nmOf).map(esc).join(', ')}</small>`:''}`})()}</p>`).join('')}<form data-post="${esc(key)}"><input data-ci="${esc(key)}" maxlength="280" placeholder="Schrijf een reactie" value="${esc(DRAFT[key]||'')}"><button type="submit">Plaats</button></form></div>`:''}</article>`;
+    return `<article><div class="fh"><div class="av">${esc((nm||'?').slice(0,1).toUpperCase())}</div><div><b>${esc(nm)}</b><span>${esc(dt(r.date).toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}${r.tl?' om '+esc(r.tl):''}</span></div></div><div class="ft2">${esc(r.t||'Run')}</div>${own?recBadge(r.id):''}<div class="fs"${own?` data-open="${esc(r.id)}" style="cursor:pointer"`:` data-peer="${esc(r.uid)}|${esc(r.id)}" tabindex="0" role="button" aria-label="Bekijk alle details van deze run" style="cursor:pointer"`}><div><small>Afstand</small><b>${nf(r.km,2)} km</b></div><div><small>Tempo</small><b>${fPace(r.sec/r.km)} /km</b></div><div><small>Tijd</small><b>${fTime(r.sec)}</b></div>${r.hr?`<div><small>Hartslag</small><b>${r.hr}</b></div>`:''}</div>${own?(()=>{const t=coachLine(r.id);return t?`<div class="cl">${esc(t)}</div>`:''})():''}<div class="rm" data-rk="${esc(key)}"${own?'':` data-peer="${esc(r.uid)}|${esc(r.id)}" style="cursor:pointer"`}>${routeSvg(RD[key].a,RD[key].pc,cacheGet(key))}</div><div class="fa">${Object.entries(cnt).map(([e,n])=>`<button class="ghost${e==cur?' on':''}" data-ek="${esc(key)}" data-e="${e}" aria-pressed="${e==cur}" title="${e==cur?'Tik om je reactie in te trekken':'Reageer ook met '+e}">${e} ${n}</button>`).join('')}<button class="ghost" data-pick="${esc(key)}" aria-label="Reageer met een emoji">${cur?'Wijzig':'Emoji'} +</button><button class="ghost" data-cm="${esc(key)}">Reacties${cms.length?' ('+cms.length+')':''}</button>${own?'':`<button class="ghost" data-peer="${esc(r.uid)}|${esc(r.id)}">Details</button>`}</div>${Object.keys(who).length?`<div class="who">${Object.entries(who).map(([e,u])=>`<span>${e} ${u.map(nmOf).map(esc).join(', ')}</span>`).join('<br>')}</div>`:''}${PICK[key]?`<div class="fa" style="flex-wrap:wrap">${EMOJI.map(e=>`<button class="ghost${e==cur?' on':''}" style="font-size:22px;padding:4px 10px" data-ek="${esc(key)}" data-e="${e}" aria-label="${e}">${e}</button>`).join('')}</div>`:''}${OPEN[key]?`<div class="cm">${(()=>{
+      const id=c=>c.u+':'+c.ts,top=cms.filter(c=>!c.re||!cms.some(p=>id(p)==c.re)),kids=c=>cms.filter(k=>k.re==id(c));
+      const fmt=c=>{let t=esc(c.x);(c.tg||[]).forEach(u=>{const n=NAMES[u];if(n)t=t.split(esc('@'+n)).join('<span class="tag">@'+esc(n)+'</span>')});return t};
+      const row=(c,lv)=>{const cid=id(c),lk=all.filter(x=>(x.cl||[]).some(l=>l.k==key&&l.c==cid)).map(x=>x.uid),me=lk.includes(ME);
+        return `<div class="ci${lv?' re':''}"><div class="cb"><b>${esc(c.u==ME?'Jij':NAMES[c.u]||'Iemand')}</b> <small style="color:var(--muted)">${tfmt(c.ts)}</small><div class="ct">${fmt(c)}</div><div class="ca"><button type="button" data-rep="${esc(key)}" data-rcid="${esc(cid)}" data-ru="${esc(c.u)}">Reageer</button>${c.u==ME?`<button type="button" data-delc="${c.ts}">Verwijder</button>`:''}</div>${lk.length?`<small style="color:var(--muted)">\u2665 ${lk.map(nmOf).map(esc).join(', ')}</small>`:''}</div><button type="button" class="ghost lk${me?' on':''}" data-clk="${esc(key)}" data-clc="${esc(cid)}" aria-pressed="${me}" title="${me?'Tik om je like in te trekken':'Like deze reactie'}">${me?'\u2665':'\u2661'} ${lk.length||''}</button></div>`};
+      return top.map(c=>row(c,0)+kids(c).map(k=>row(k,1)).join('')).join('');
+    })()}<form data-post="${esc(key)}">${REPLY[key]?`<div class="rb" style="flex-basis:100%"><span>Reageren op ${esc(nmOf(REPLY[key].u))}</span><button type="button" data-repx="${esc(key)}" aria-label="Annuleer antwoord">\u2715</button></div>`:''}<input data-ci="${esc(key)}" maxlength="280" autocomplete="off" placeholder="Schrijf een reactie (met @ noem je iemand)" value="${esc(DRAFT[key]||(REPLY[key]?'@'+nmOf(REPLY[key].u)+' ':''))}"><button type="submit">Plaats</button></form><div class="tg" data-tgs="${esc(key)}"></div></div>`:''}</article>`;
   }).join('');
   feedMaps();
 }
@@ -1629,6 +1689,9 @@ $('#feed').addEventListener('click',e=>{try{
   if(b.dataset.cm){OPEN[b.dataset.cm]=!OPEN[b.dataset.cm];renderFeed();return}
   
   if(b.dataset.pick){PICK[b.dataset.pick]=!PICK[b.dataset.pick];renderFeed();return}
+  if(b.dataset.rep){const k=b.dataset.rep;if(b.dataset.ru==ME)REPLY[k]=null;else REPLY[k]={cid:b.dataset.rcid,u:b.dataset.ru};setDraft(k,REPLY[k]?'@'+nmOf(REPLY[k].u)+' ':'');renderFeed();setTimeout(()=>{const i=document.querySelector('input[data-ci="'+CSS.escape(k)+'"]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},0);return}
+  if(b.dataset.repx){REPLY[b.dataset.repx]=null;setDraft(b.dataset.repx,'');renderFeed();return}
+  if(b.dataset.tgu){const i=b.closest('.tg').previousElementSibling&&b.closest('.tg').previousElementSibling.querySelector('input');if(i){const pos=i.selectionStart==null?i.value.length:i.selectionStart,before=i.value.slice(0,pos).replace(/@[^\s@]*$/,'@'+NAMES[b.dataset.tgu]+' '),after=i.value.slice(pos);i.value=before+after;DRAFT[i.dataset.ci]=i.value;b.closest('.tg').innerHTML='';i.focus();i.setSelectionRange(before.length,before.length)}return}
   if(!b.dataset.ek&&!b.dataset.delc&&!b.dataset.clk)return;
   if(!(DBH&&ME)){alert('Log in om te reageren.');return}
   const d=REACT[ME]=REACT[ME]||{uid:ME,likes:[],comments:[]};
@@ -1641,9 +1704,20 @@ $('#feed').addEventListener('submit',e=>{try{
   if(!(DBH&&ME)){alert('Log in om te reageren.');return}
   const x=f.querySelector('input').value.trim().slice(0,280);if(!x)return;
   const d=REACT[ME]=REACT[ME]||{uid:ME,likes:[],comments:[]};
-  d.comments.push({k,x,ts:Date.now()});if(d.comments.length>300)d.comments.shift();
-  DRAFT[k]='';saveReact();renderFeed();
+  const c={k,x,ts:Date.now()},rp=REPLY[k],tg=new Set();
+  if(rp&&rp.cid){c.re=rp.cid;if(rp.u&&rp.u!=ME)tg.add(rp.u)}
+  Object.keys(NAMES).filter(u=>u!=ME&&u!='me'&&NAMES[u]&&NAMES[u]!='Iemand').sort((a,b)=>NAMES[b].length-NAMES[a].length).forEach(u=>{if(x.includes('@'+NAMES[u]))tg.add(u)});
+  if(tg.size)c.tg=[...tg];
+  d.comments.push(c);if(d.comments.length>300)d.comments.shift();
+  setDraft(k,'');REPLY[k]=null;saveReact();renderFeed();
 }catch(err){$('#fmsg').textContent='Fout: '+err.message}});
+$('#feed').addEventListener('input',e=>{
+  const i=e.target;if(!i.dataset||!i.dataset.ci)return;DRAFT[i.dataset.ci]=i.value;
+  const box=i.closest('.cm').querySelector('.tg'),pos=i.selectionStart==null?i.value.length:i.selectionStart,m=/(^|\s)@([^\s@]*)$/.exec(i.value.slice(0,pos));
+  if(!m){box.innerHTML='';return}
+  const q=m[2].toLowerCase(),c=Object.keys(NAMES).filter(u=>u!=ME&&u!='me'&&NAMES[u]&&NAMES[u]!='Iemand'&&NAMES[u].toLowerCase().startsWith(q)).slice(0,5);
+  box.innerHTML=c.length?c.map(u=>`<button type="button" class="ghost" data-tgu="${esc(u)}">@${esc(NAMES[u])}</button>`).join(''):'';
+});
 renderGoalAdmin();
 $('#pf').addEventListener('submit',e=>{
   e.preventDefault();
