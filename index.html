@@ -180,7 +180,7 @@ label{min-width:0}
 <div id="plan"></div>
 <div class="row"><button class="ghost" id="pPrev">Eerdere weken</button><button class="ghost" id="pNext">Volgende weken</button></div>
 <p style="color:var(--muted);font-size:14px">Begin elke kwaliteitstraining met 10 min warming-up in zone 1–2 en sluit af met 10 min uitlopen. Elke vierde week is een herstelweek. Je schema pas je aan bij Instellingen. Tik op een gedane training voor alle gegevens.</p>
-<details><summary>Waarom dit schema?</summary><p>Een wedstrijd van ongeveer een uur loop je rond je drempeltempo, dus tempolopen zijn het belangrijkste middel. Het schema bouwt daarom in drie fasen op. In de basis wissel je snelle intervallen (tot zone 5) af met tempoloop en drempelintervallen. In de opbouw komt het zwaartepunt op tempolopen en blokken in zone 3 tot 4, met af en toe intervallen voor je maximale zuurstofopname. In de specifieke fase loop je steeds langere stukken op doeltempo, tot ongeveer 40 minuten. Vlak voor de doelweek bouw je af. De tempoduur en de lange duurloop groeien elke week een klein beetje, en elke vierde week is een herstelweek zodat je lichaam de training kan verwerken. Vanaf de derde loopdag komen er korte intervallen bij op die dag. Het schema is vast en past zich niet aan je resultaten aan. Voel je pijn of ben je erg moe, sla dan een training over of loop rustiger.</p></details>
+<details><summary>Waarom dit schema?</summary><p>Een wedstrijd van ongeveer een uur loop je rond je drempeltempo, dus tempolopen zijn het belangrijkste middel. Het schema bouwt daarom in drie fasen op. In de basis wissel je snelle intervallen (tot zone 5) af met tempoloop en drempelintervallen. In de opbouw komt het zwaartepunt op tempolopen en blokken in zone 3 tot 4, met af en toe intervallen voor je maximale zuurstofopname. In de specifieke fase loop je steeds langere stukken op doeltempo, tot ongeveer 40 minuten. Vlak voor de doelweek bouw je af. De tempoduur en de lange duurloop groeien elke week een klein beetje, en elke vierde week is een herstelweek zodat je lichaam de training kan verwerken. Vanaf de derde loopdag komen er korte intervallen bij op die dag. Het schema is vast en past zich niet aan je resultaten aan. Loop je maar één keer per week en wil je ook kwaliteitstrainingen, dan combineer ik die: een rustig begin in zone 2, een stuk intervallen, tempo of fartlek (elke week afwisselend) en een rustig einde. Voel je pijn of ben je erg moe, sla dan een training over of loop rustiger.</p></details>
 <details><summary>Hartslagzones</summary><table id="zones"></table></details>
 </section>
 <section><h2>Afstand per week</h2><div class="chart" id="cWeek"></div></section>
@@ -287,6 +287,7 @@ label{min-width:0}
 <p id="sMsg" role="status" style="color:var(--accent);margin:6px 0"></p>
 <div id="acct" style="margin:14px 0 0">
 <p id="acInfo" style="color:var(--muted);margin:0 0 8px"></p>
+<p style="color:var(--muted);font-size:12px;margin:0 0 8px">Versie: 31 dec 2026, 12:30</p>
 <button class="ghost" id="acOut" type="button">Uitloggen</button>
 <details style="margin-top:10px"><summary>Account en gegevens verwijderen</summary>
 <p style="color:var(--muted);font-size:14px">Hiermee verwijder je je account, je runs, routes, instellingen, reacties en alles wat je op Home hebt gedeeld. Dit kan niet ongedaan worden gemaakt. Maak eerst een back-up als je je runs wilt bewaren.</p>
@@ -511,7 +512,7 @@ function render(){
 }
 
 const LF={t:'',m:'',s:'',n:10};
-function runCat(r){const q=(r.planText||'').split(':')[0];return EASYR.test(q)?'e':TEMPOR.test(q)?'t':INTVR.test(q)?'i':'o'}
+function runCat(r){const q=(r.planText||'').split(':')[0];return EASYR.test(q)?'e':TEMPOR.test(q)||/^Duurloop met tempo/.test(q)?'t':INTVR.test(q)||/^Duurloop met (intervallen|fartlek)/.test(q)?'i':'o'}
 function bestT(r,k){
   let b=0;const up=v=>{if(v>0&&(!b||v<b))b=v};
   if(r.pb&&r.pb[k==1?0:k==5?1:2]>0)up(r.pb[k==1?0:k==5?1:2]);
@@ -732,6 +733,17 @@ function sessions(w0){
     if(x&&km>x)return `${LN}: ${nf(km)} km in totaal. Eerste ${nf(km-x)} km in ${zn(2)}, laatste ${x} km in ${zn(3)}`;
     if(y&&km>y)return `${LN}: ${nf(km)} km in totaal. Eerste ${nf(km-y)} km in ${zn(2)}, laatste ${y} km op doeltempo ${gp}/km in ${zn(4)}`;
     return `${LN}: ${nf(km)} km in totaal, alles in ${zn(2)}`})();
+  if(days&&new Set(days.map(Number)).size==1&&!goal&&!taper&&!rec&&!mode){
+    const qt=(early?['int','tempo','fart']:spec?['tempo','int','fart']:['tempo','int','fart']).filter(has);
+    if(qt.length){
+      const ty=qt[k%qt.length];let blk,mins,nm;
+      if(ty=='int'){const n=Math.min(6,3+L+Math.floor(w/8));blk=`${n}×3 min hard in ${zn(5)}, met 2 min rustig in ${zn(1)} ertussen`;mins=n*5-2;nm='intervallen'}
+      else if(ty=='tempo'){if(spec){const m=Math.min(25,Math.round((10+Math.max(0,w-b2)*1.2)*vf));blk=`${m} min aaneen op ${gp}/km in ${zn(4)}`;mins=m}else{const m=Math.min(25,Math.round((10+w*.6)*vf));blk=`${m} min tempo in ${zn(3)} tot ${zn(4)}`;mins=m}nm='tempo'}
+      else{const n=6+L;blk=`${n}×1 min hard in ${zn(4)}, met 2 min rustig in ${zn(1)} ertussen`;mins=n*3-2;nm='fartlek'}
+      const qk=Math.max(1,Math.round(mins/6*2)/2),cool=1;let wu=km-qk-cool,tot=km;if(wu<2){wu=2;tot=wu+qk+cool}
+      sat=`Duurloop met ${nm}: ${nf(tot)} km in totaal. Eerste ${nf(wu)} km rustig in ${zn(2)}, daarna ${blk} (ongeveer ${nf(qk)} km), en de laatste ${nf(cool)} km rustig uitlopen in ${zn(2)}`;
+    }
+  }
   const EZ=`Rustige duurloop: ${easyMin} min in ${zn(2)}`,ez=f=>Math.round(km*f*2)/2;
   const ex=R.extra.map((d,i)=>{
     const tk=Math.round(Math.min(10,(E.tr>0?Math.max(3,Math.min(8,E.tr)):7)+Math.floor(w/6))*(rec?.8:1)*vf*2)/2,hardTue=i==0&&has('int')&&S.pit&&!rec&&!taper&&k==0&&!mode;
@@ -760,6 +772,8 @@ function analyze(r,rs){
     else if(zs.hi<=.1){g.push(`Je bleef ${100-pcs(zs.hi)}% van de tijd in zone 2 of lager: precies goed voor een rustige duurloop.`);sc++}
     else g.push(`Je hartslag bleef grotendeels in zone 2. ${pcs(zs.hi)}% van de tijd zat je erboven.`);
   }else if(h&&easy){if(h>z[2]+3){w.push(`Je gemiddelde hartslag (${h}) lag boven zone 2 (tot ${z[2]}). Loop rustiger, dan herstel je beter en bouw je je duurvermogen op.`);sc--}else{g.push(`Je hartslag (${h}) bleef in of onder zone 2: precies goed voor een rustige duurloop.`);sc++}}
+  const cb=/^Duurloop met (intervallen|fartlek|tempo)/.exec(t);
+  if(cb&&pf&&pf.hmax){const need=cb[1]=='tempo'?z[2]:z[3];if(pf.hmax>=need)g.push(`In het kwaliteitsdeel kwam je tot ${pf.hmax} bpm (zone ${cb[1]=='tempo'?3:4} of hoger): de intensiteit is gehaald.`);else w.push(`Je hartslag bleef in het kwaliteitsdeel onder ${need} bpm (zone ${cb[1]=='tempo'?3:4}). Durf dat stuk echt harder te lopen, de rest van de run blijft rustig.`)}
   if(h&&tempo){if(h<z[2]-4)w.push(`Je hartslag (${h}) bleef onder zone 3 (vanaf ${z[2]}). Je kon harder: loop de volgende tempoloop iets sneller.`);else if(h>z[4]){w.push(`Je hartslag (${h}) kwam boven zone 4 (${z[4]}). Dat is te hard voor tempo en kost extra herstel.`);sc--}else{g.push(`Je hartslag (${h}) zat in het tempogebied (zone 3 tot 4). Goed uitgevoerd.`);sc++}}
   if(hs.length&&intv){const m=Math.max(...hs,(r.pf&&r.pf.hmax)||0);if(m>=z[3]){g.push(`Je kwam tot ${m} bpm (zone 4 of hoger): de intensiteit is gehaald.`);sc++}else w.push(`Je hoogste kilometerhartslag was ${m} bpm, onder zone 4 (${z[3]}). Durf in de herhalingen harder te gaan.`)}
   const mk=/:\s*(\d+(?:,\d+)?) km/.exec(r.planText||'');
@@ -780,7 +794,13 @@ function analyze(r,rs){
       else if(dp<=.02){g.push(`Alle herhalingen ongeveer even snel (eerste ${fp(f)}/km, laatste ${fp(l)}/km). Sterk uitgevoerd.`);sc++}
       if(R[R.length-1][2]-R[0][2]>=12)w.push(`Je hartslag in de herhalingen liep op van ${R[0][2]} naar ${R[R.length-1][2]} bpm bij gelijk tempo. Een beetje is normaal, maar zoveel kan duiden op vermoeidheid of te korte rust.`);
     }else if(intv&&pf.rp&&pf.rp.length<2&&/^(Intervallen|Drempelintervallen|Korte intervallen|Fartlek)/.test(t))w.push('Ik zie weinig verschil tussen hard en rustig in je tempo. Loop de snelle stukken echt harder en de rustige stukken echt rustig.');
-    if(pf.cm){const ce=pf.cm<120?pf.cm*2:pf.cm;if(ce<160)w.push(`Je cadans was gemiddeld ${ce} stappen per minuut. Iets kortere, snellere passen (richting 165 tot 175) sparen vaak je knieën en kuiten.`)}
+    if(pf.v===2&&pf.cm){
+      const fx=x=>x<120?x*2:x,ce=fx(pf.cm),nt=pf.wk>=8?` (de stukken wandelen of stilstaan, ${pf.wk}% van de tijd, tel ik niet mee)`:'';
+      if(intv&&pf.rp&&pf.rp.length>=2&&pf.cf){const cf=fx(pf.cf);
+        if(cf<165)w.push(`In je snelle stukken was je cadans gemiddeld ${cf} stappen per minuut${nt}. Bij hard lopen horen korte, snelle passen (richting 170 of meer). Dat spaart je knieën en kuiten.`);
+        else g.push(`Je cadans in de snelle stukken was ${cf} stappen per minuut${nt}: korte, snelle passen.`)}
+      else if(ce<160)w.push(`Je cadans was tijdens het lopen gemiddeld ${ce} stappen per minuut${nt}. Iets kortere, snellere passen (richting 165 tot 175) sparen vaak je knieën en kuiten.`)
+    }
   }
   if(r.tp!=null&&r.tp>=22)w.push(`Het was ${r.tp}\u00b0C. Warmte verhoogt je hartslag bij gelijk tempo en vergroot je vochtverlies. Loop bij warm weer op hartslag in plaats van op tempo, en drink extra.`);
   else if(r.tp!=null&&r.tp<=0)w.push(`Het was ${r.tp}\u00b0C. Loop je extra goed warm en let op gladheid.`);
@@ -963,7 +983,7 @@ function schSum(){sumUp();
   if(!d.length){$('#schSum').textContent='';return}
   const n=v=>DL[v];
   if(R.q!=null)x.push(n(R.q)+': '+(t.some(y=>['int','tempo','fart'].includes(y))?'kwaliteit':'rustig'));
-  R.extra.forEach(v=>x.push(n(v)+': rustig'));x.push(n(R.l)+': '+(t.includes('lang')?'lang':'duurloop'));
+  R.extra.forEach(v=>x.push(n(v)+': rustig'));x.push(n(R.l)+': '+(R.q==null&&!R.extra.length&&t.some(y=>['int','tempo','fart'].includes(y))?'duurloop met kwaliteit (afwisselend intervallen, tempo of fartlek)':t.includes('lang')?'lang':'duurloop'));
   $('#schSum').textContent=d.length+'× per week. '+x.join(', ')+'.';
 }
 document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#sf'))schSum()});document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#sf'))sumUp()});
@@ -975,7 +995,7 @@ function fillSettings(){
 let wasReady=null;
 function gate(){
   $('#tabs').classList.toggle('off',!S.ready);$('#welcome').hidden=!!S.ready;
-  if(!S.ready)showTab('set');else if(wasReady===false)showTab('feed');
+  if(!S.ready)showTab('set',1);else if(wasReady===false)showTab(startTab());
   wasReady=!!S.ready;
 }
 function onSettings(){applySettings();renderZones();planOff=Math.max(0,Math.min(WMAX,Math.floor((Date.now()-P0)/(7*DAY))));render();fillPlanSelect();gate()}
@@ -993,7 +1013,7 @@ $('#sf').addEventListener('submit',e=>{
 const TM={'Trainingsschema':'home','Afstand per week':'home','Tempo per run':'home','Hartslag per run':'home','Run toevoegen':'runs','Garmin koppelen':'runs','Laatste runs':'runs','Groep':'grp','Instellingen':'set','Activiteit':'feed','Mijn doelen':'home','Klachten':'runs','Conditie':'home','Zonetijd':'st','Belasting en vorm':'st','Records':'st','Kalender en badges':'st','Schoenen':'st'};
 document.querySelectorAll('main>.hero,main>.stats,main>section').forEach(el=>{const h=el.querySelector('h2');el.dataset.tab=h?(TM[h.textContent]||'home'):'home'});
 function startTab(){let t='feed';try{t=sessionStorage.getItem('tab')||t}catch(e){}return['feed','home','runs','grp','st','set'].includes(t)?t:'feed'}
-function showTab(t){try{sessionStorage.setItem('tab',t)}catch(e){}document.querySelectorAll('main [data-tab]').forEach(el=>el.classList.toggle('off',el.dataset.tab!=t));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));const tt={feed:'Home',home:'Mijn voortgang',runs:'Runs',grp:'Groep',st:'Statistiek',set:'Instellingen'};if($('#topT'))$('#topT').textContent=tt[t]||''}
+function showTab(t,np){if(!np)try{sessionStorage.setItem('tab',t)}catch(e){}document.querySelectorAll('main [data-tab]').forEach(el=>el.classList.toggle('off',el.dataset.tab!=t));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));const tt={feed:'Home',home:'Mijn voortgang',runs:'Runs',grp:'Groep',st:'Statistiek',set:'Instellingen'};if($('#topT'))$('#topT').textContent=tt[t]||''}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 fillSettings();showTab(startTab());gate();
 const ZCOL=['#3B82F6','#22C55E','#FACC15','#F97316','#EF4444'];
@@ -1009,17 +1029,26 @@ function profile(T){
   o.pcv=v60.length>30?+(sd(v60)/mean(v60)*100).toFixed(1):null;
   const hh=[];for(let q=s0;q<=S0;q++)if(h[q]>0)hh.push(h[q]);
   if(hh.length>60){o.hlo=Math.round(pc(hh,.1));o.hhi=Math.round(pc(hh,.9));let mx=0;for(let q=30;q<=S0;q+=5){let a=0,c=0;for(let k=q-30;k<q;k++)if(h[k]>0){a+=h[k];c++}if(c>20&&a/c>mx)mx=a/c}o.hmax=Math.round(mx)}
-  const hi=pc(v20,.9),rp=[];
+  const hi=pc(v20,.9),rp=[];let repSeg=[];
   if(tot>600&&hi>0){
     const thr=.88*hi,mk=new Uint8Array(S0+1);for(let q=0;q<v20.length;q++)if(v20[q]>thr)for(let k=q+5;k<=q+15&&k<=S0;k++)mk[k]=1;
     let q=0;const seg=[];while(q<=S0){if(mk[q]){let e=q;while(e<=S0&&mk[e])e++;if(seg.length&&q-seg[seg.length-1][1]<=30)seg[seg.length-1][1]=e;else seg.push([q,e]);q=e}else q++}
     const ok=seg.filter(x=>x[1]-x[0]>=40).slice(0,20);let hs2=0,hn=0,ns=0,nn=0;
     ok.forEach(x=>{hs2+=d[x[1]]-d[x[0]];hn+=x[1]-x[0]});ns=d[S0]-hs2;nn=S0-hn;
-    if(ok.length>=2&&hn>0&&nn>60&&(ns/nn)/(hs2/hn)<.8)ok.forEach(x=>{const dur=x[1]-x[0],sp=(d[x[1]]-d[x[0]])/dur,hs=[];for(let k=x[0];k<x[1];k++)if(h[k]>0)hs.push(h[k]);rp.push([dur,Math.round(1000/sp),Math.round(mean(hs))])});
+    if(ok.length>=2&&hn>0&&nn>60&&(ns/nn)/(hs2/hn)<.8)repSeg=ok,ok.forEach(x=>{const dur=x[1]-x[0],sp=(d[x[1]]-d[x[0]])/dur,hs=[];for(let k=x[0];k<x[1];k++)if(h[k]>0)hs.push(h[k]);rp.push([dur,Math.round(1000/sp),Math.round(mean(hs))])});
   }
   o.rp=rp;
   if(!rp.length&&S0-s0>600){const m=Math.floor((s0+S0)/2),A=(a,b)=>{const hs=[];for(let k=a;k<b;k++)if(h[k]>0)hs.push(h[k]);return[(d[b]-d[a])/(b-a),mean(hs)]},x=A(s0,m),y=A(m,S0);if(x[1]>0&&y[1]>0){o.h1=Math.round(x[1]);o.h2=Math.round(y[1]);o.dr=+(((x[0]/x[1])/(y[0]/y[1])-1)*100).toFixed(1)}}
-  if(T.cd){const c=T.cd.filter(v=>v>0);if(c.length>30){o.cm=Math.round(mean(c));o.cs=+(sd(c)/mean(c)*100).toFixed(1)}}
+  if(T.cd){
+    const W=3,m=Math.min(n,T.cd.length),spd=i=>{const lo=Math.max(0,i-W),hi=Math.min(n-1,i+W),dd=T.t[hi]-T.t[lo];return dd>0?(hi-lo)*T.s/dd:0};
+    const cr=[],cf=[];let slow=0,tt=0;
+    for(let i=0;i<m;i++){const dd=i>0?Math.max(0,T.t[i]-T.t[i-1]):0,v=spd(i);tt+=dd;if(v<1.7){slow+=dd;continue}
+      if(T.cd[i]>0){cr.push(T.cd[i]);const ti=T.t[i];if(repSeg.some(x=>ti>=x[0]&&ti<=x[1]))cf.push(T.cd[i])}}
+    if(cr.length>30){o.cm=Math.round(mean(cr));o.cs=+(sd(cr)/mean(cr)*100).toFixed(1)}
+    if(cf.length>15)o.cf=Math.round(mean(cf));
+    if(tt>0)o.wk=Math.round(slow/tt*100);
+  }
+  o.v=2;
   return o;
 }
 function trackStats(T){
@@ -1054,7 +1083,7 @@ function kcalStats(){
 async function enrichRuns(){
   let ch=false;
   for(const r of runs){
-    if(!r.trk||(r.hb&&r.pb&&(r.pf||r.nopf)&&(r.up!=null||r.noel)))continue;
+    if(!r.trk||(r.hb&&r.pb&&((r.pf&&r.pf.v===2)||r.nopf)&&(r.up!=null||r.noel)))continue;
     const T=await getTrack(r.id);if(!T)continue;
     const o=trackStats(T);r.hb=o.hb;r.pb=o.pb;if(o.pf)r.pf=o.pf;else r.nopf=1;if(o.up!=null){r.up=o.up;r.dn=o.dn}else r.noel=1;ch=true;
   }
